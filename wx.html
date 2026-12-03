@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>武俠班級經營 - 宗門啟示錄 (V8.2 四槽裝備・丹藥符籙・碎片合成版)</title>
+    <title>武俠班級經營 - 宗門啟示錄 (V8.3 穩定優化版)</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap');
@@ -324,12 +324,12 @@
             background: #fef3c7; color: #78350f; border-color: #d97706; font-size: 0.84rem;
         }
 
-        /* ====== 【V8.1 新增】角色外觀自訂（門派服飾染色 ＋ 頭像框／四大堂口光暈） ====== */
-        .avatar-img.outfit-azure_dragon   { filter: hue-rotate(85deg) saturate(1.2) drop-shadow(0 0 8px rgba(16,185,129,0.55)); }
-        .avatar-img.outfit-white_tiger    { filter: saturate(0.35) brightness(1.18) contrast(1.08) drop-shadow(0 0 8px rgba(203,213,225,0.7)); }
-        .avatar-img.outfit-vermilion_bird { filter: hue-rotate(-32deg) saturate(1.45) brightness(1.06) drop-shadow(0 0 10px rgba(239,68,68,0.65)); }
-        .avatar-img.outfit-black_tortoise { filter: hue-rotate(175deg) saturate(1.25) brightness(0.96) drop-shadow(0 0 10px rgba(59,130,246,0.65)); }
-        .avatar-img.outfit-celestial_gold { filter: sepia(0.55) saturate(2.1) brightness(1.12) drop-shadow(0 0 14px rgba(250,204,21,0.8)); }
+        /* ====== 【V8.3 修正】角色外觀自訂（支援卡片、預覽、排行榜、歷練與團戰全場景染色） ====== */
+        .avatar-area .avatar-img.outfit-azure_dragon,   .outfit-azure_dragon   { filter: hue-rotate(85deg) saturate(1.2) drop-shadow(0 0 8px rgba(16,185,129,0.55)); }
+        .avatar-area .avatar-img.outfit-white_tiger,    .outfit-white_tiger    { filter: saturate(0.35) brightness(1.18) contrast(1.08) drop-shadow(0 0 8px rgba(203,213,225,0.7)); }
+        .avatar-area .avatar-img.outfit-vermilion_bird, .outfit-vermilion_bird { filter: hue-rotate(-32deg) saturate(1.45) brightness(1.06) drop-shadow(0 0 10px rgba(239,68,68,0.65)); }
+        .avatar-area .avatar-img.outfit-black_tortoise, .outfit-black_tortoise { filter: hue-rotate(175deg) saturate(1.25) brightness(0.96) drop-shadow(0 0 10px rgba(59,130,246,0.65)); }
+        .avatar-area .avatar-img.outfit-celestial_gold, .outfit-celestial_gold { filter: sepia(0.55) saturate(2.1) brightness(1.12) drop-shadow(0 0 14px rgba(250,204,21,0.8)); }
 
         /* 頭像立繪框樣式（套用於 .avatar-area） */
         .avatar-area.frame-sect-青龍堂 {
@@ -573,7 +573,9 @@
         /* 卡片與光效 */
         .student-card { background-color: var(--card-bg); padding: 15px; display: flex; flex-direction: column; gap: 8px; position: relative; transition: all 0.25s ease; }
         .student-card:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0,0,0,0.4); z-index: 10; border-color: var(--text-gold); }
-        .card-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--border-color); padding-bottom: 6px; margin-bottom: 4px; padding-right: 28px; gap: 6px; }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--border-color); padding-bottom: 6px; margin-bottom: 4px; padding-right: 4px; gap: 6px; }
+        body.teacher-mode-active .card-header { padding-right: 70px; }
+        body.academy-mode.teacher-mode-active .card-header { padding-right: 78px; }
         .student-name-box { display: flex; flex-direction: column; gap: 4px; }
         .student-name { font-size: 1.5rem; color: var(--text-gold); font-weight: bold; text-shadow: 1px 1px 2px #000; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
         .badge-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
@@ -584,7 +586,7 @@
         .level-badge { font-family: 'Black Ops One', cursive, sans-serif; font-size: 1.6rem; color: var(--level-text); text-shadow: 0 0 5px #005f73, 2px 2px 0 #000; background: var(--level-bg); padding: 1px 8px; border-radius: 4px; border: 1px solid #005f73; white-space: nowrap; }
         .avatar-area { display: flex; justify-content: center; align-items: flex-end; margin: 4px 0; height: 185px; overflow: hidden; position: relative; background: radial-gradient(circle at bottom, rgba(255,255,255,0.12) 0%, rgba(0,0,0,0) 70%); border-radius: 4px; border: 1px solid rgba(112, 80, 48, 0.5); }
         .avatar-img { height: 94%; width: auto; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(0 0 5px rgba(0,0,0,0.45)); transition: filter 0.3s; z-index: 2; animation: breathe 3s infinite ease-in-out; }
-        @keyframes breathe { 0%, 100% { filter: drop-shadow(0 0 5px rgba(0,0,0,0.45)) brightness(1); } 50% { filter: drop-shadow(0 0 14px rgba(255,215,0,0.45)) brightness(1.08); } }
+        @keyframes breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.02); } }
 
         /* 武器與寵物（透明底全像素精靈自然漂浮） */
         .companion-img { position: absolute; width: auto; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; z-index: 3; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65)); }
@@ -821,9 +823,9 @@
         @keyframes hitSpark { 0% { transform: translate(-50%,-50%) scale(0.6) rotate(0deg); opacity:0.95;} 100% { transform: translate(-50%,-50%) scale(1.4) rotate(20deg); opacity:0; } }
         @keyframes damageFlash { 0% { filter: drop-shadow(0 0 12px rgba(255,255,255,0.6)) brightness(1.6);} 100% { filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)) brightness(1);} }
         .damage-flash { animation: damageFlash 0.35s ease-out; }
-        .aura-low .avatar-img  { filter: drop-shadow(0 0 6px rgba(0,180,255,0.32)) brightness(1.03); }
-        .aura-mid .avatar-img  { filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)) brightness(1.07); }
-        .aura-high .avatar-img { filter: drop-shadow(0 0 14px rgba(255,120,200,0.6)) brightness(1.1); }
+        .aura-low .avatar-img:not([class*="outfit-"])  { filter: drop-shadow(0 0 6px rgba(0,180,255,0.32)) brightness(1.03); }
+        .aura-mid .avatar-img:not([class*="outfit-"])  { filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)) brightness(1.07); }
+        .aura-high .avatar-img:not([class*="outfit-"]) { filter: drop-shadow(0 0 14px rgba(255,120,200,0.6)) brightness(1.1); }
         #level-up-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: none; z-index: 9999; background: rgba(255, 215, 0, 0.14); justify-content: center; align-items: center; flex-direction: column; padding: 16px; text-align: center; }
         #level-up-img { width: 220px; image-rendering: pixelated; animation: levelUpZoom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         #level-up-banner { margin-top: 12px; font-size: 2rem; font-weight: 900; color: #ffd700; text-shadow: 0 0 12px #000, 2px 2px 0 #7c2d12; background: rgba(25,15,5,0.86); padding: 8px 24px; border-radius: 12px; border: 2px solid #ffd700; }
@@ -1019,7 +1021,7 @@
         <div style="display: flex; align-items: center; gap: 14px;">
             <img id="header-icon" class="pixel-art" src="" width="48" height="48" alt="宗門印">
             <div>
-                <h1>宗門名錄 <span style="font-size:0.85rem; opacity:0.8;">V8.2 靈寶鍛造版</span></h1>
+                <h1>宗門名錄 <span style="font-size:0.85rem; opacity:0.8;">V8.3 穩定優化版</span></h1>
                 <div class="autosave-pill" title="每 60 秒於背景靜默自動存檔（僅有資料變動時寫入），上課不跳通知干擾">
                     <span class="autosave-dot" id="autosave-dot"></span>
                     <span id="autosave-text">自動存檔就緒</span>
@@ -1576,7 +1578,7 @@
         </div>
         <div style="display:flex; flex-direction:column; gap:8px; background:var(--input-bg); padding:12px; border-radius:6px; border:1px solid var(--border-color); font-size:0.9rem;">
             <label style="cursor:pointer;"><input type="checkbox" id="sem-archive-hof" checked> 🏛️ 封存本學期前 5 名與宗門成就至「歷屆榮譽殿堂」</label>
-            <label style="cursor:pointer;"><input type="checkbox" id="sem-keep-titles" checked> 👑 保留學生稱號、轉生印記與已解鎖的外觀／頭像框</label>
+            <label style="cursor:pointer;"><input type="checkbox" id="sem-keep-titles" checked> 👑 保留目前稱號（轉生印記與已解鎖外觀／頭像框將永久保留）</label>
             <label style="cursor:pointer;"><input type="checkbox" id="sem-keep-gear"> ⚔️ 保留已購入的神兵與靈獸（不勾選則清空行囊重新收集）</label>
         </div>
         <div id="semester-preview-box" style="font-size:0.86rem; color:var(--text-gold); background:rgba(255,215,0,0.08); padding:9px 12px; border-radius:6px; border:1px dashed var(--border-color);"></div>
@@ -2122,9 +2124,32 @@
             renderSectVein();
             renderGrid();
             updateUndoUI();
-            // 若妖王團戰視窗正開啟中，同步更新團戰畫面
+            updatePickPoolUI();
+            // 同步更新或安全關閉各個開啟中的互動視窗，避免顯示過期餘額／列表
             if (document.getElementById('boss-modal').style.display === 'flex') {
                 renderBossModalView();
+            }
+            if (document.getElementById('inventory-modal').style.display === 'flex') {
+                if (currentInvStudentId && getStudentById(currentInvStudentId)) openInventory(currentInvStudentId, true);
+                else closeInventoryModal();
+            }
+            if (document.getElementById('shop-modal').style.display === 'flex') {
+                if (students.length > 0) {
+                    if (!currentInvStudentId || !getStudentById(currentInvStudentId)) currentInvStudentId = students[0].id;
+                    openShopModal();
+                } else {
+                    document.getElementById('shop-modal').style.display = 'none';
+                }
+            }
+            if (document.getElementById('cosmetic-modal').style.display === 'flex') {
+                if (currentCosmeticStudentId && getStudentById(currentCosmeticStudentId)) renderCosmeticModal();
+                else document.getElementById('cosmetic-modal').style.display = 'none';
+            }
+            if (document.getElementById('leaderboard-modal').style.display === 'flex') {
+                renderLeaderboard();
+            }
+            if (document.getElementById('history-modal').style.display === 'flex') {
+                document.getElementById('history-modal').style.display = 'none';
             }
             showNotify(`↩️ 已復原：${snap.label}`);
         } catch(e) {
@@ -2863,6 +2888,7 @@
     }
 
     function updateTeacherUI() {
+        document.body.classList.toggle('teacher-mode-active', isTeacherMode);
         const teacherElements = document.querySelectorAll('.teacher-only');
         teacherElements.forEach(el => {
             if (isTeacherMode) {
@@ -3082,25 +3108,30 @@
         if ((Number(s.coins) || 0) < price) { showNotify("妖丹不足，先去歷練或努力表現賺取！"); return; }
 
         const weekKey = getISOWeekKey();
-        if (itemData.type === 'consumable' && itemData.limitPerWeek > 0) {
-            if (!s.weeklyUsage) s.weeklyUsage = {};
+        const isConsumable = itemData.type === 'consumable';
+        const isStrategy = itemData.type === 'strategy';
+        let weeklyUsageKey = null;
+        if (isConsumable && itemData.limitPerWeek > 0) {
             const uKey = `${weekKey}_${itemData.id}`;
-            if ((s.weeklyUsage[uKey] || 0) >= itemData.limitPerWeek) {
+            if ((s.weeklyUsage?.[uKey] || 0) >= itemData.limitPerWeek) {
                 showNotify("本週已達此特權卡兌換上限，下週一自動重置！");
                 return;
             }
-            s.weeklyUsage[uKey] = (s.weeklyUsage[uKey] || 0) + 1;
+            weeklyUsageKey = uKey;
         }
 
         if (!s.inventory) s.inventory = [];
-        const isConsumable = itemData.type === 'consumable';
-        const isStrategy = itemData.type === 'strategy';
         if (!isConsumable && !isStrategy && s.inventory.includes(itemId)) {
             showNotify("已擁有此裝備！");
             return;
         }
 
+        // 先保存復原快照，再寫入本週購買次數、扣幣與入袋，確保 Undo 可完整退回當週限購額度
         pushUndoSnapshot(`${s.name} 購買【${itemData.name}】`);
+        if (weeklyUsageKey) {
+            if (!s.weeklyUsage) s.weeklyUsage = {};
+            s.weeklyUsage[weeklyUsageKey] = (s.weeklyUsage[weeklyUsageKey] || 0) + 1;
+        }
         playSfx(sfxGetItem, 'click');
         s.coins = (Number(s.coins) || 0) - price;
         if (isConsumable) {
@@ -3342,6 +3373,7 @@
         let rewardTitle = '';
         let rewardDesc = '';
         let rewardImg = sh.icon;
+        let rewardFallback = FALLBACK_ICONS.chest;
 
         if (sh.targetItem === 'MYSTERY_BOX') {
             // 秘境乾坤盲盒：優先開出尚未擁有的護身法寶／坐騎／中階靈獸
@@ -3356,6 +3388,7 @@
                 rewardTitle = `秘境合成：【${item.name}】！`;
                 rewardDesc = `戰鬥力 +${item.cp}（${item.tier}）`;
                 rewardImg = item.icon || item.src;
+                rewardFallback = item.type === 'pet' ? FALLBACK_ICONS.pet : (item.type === 'sword' ? FALLBACK_ICONS.sword : FALLBACK_ICONS.chest);
                 addStudentLog(s, 'plus', `合成【${item.name}】`, `消耗 5 顆秘境靈石開啟乾坤盲盒`);
             } else {
                 const bonus = sh.fallbackCoins;
@@ -3373,6 +3406,7 @@
                 rewardTitle = `碎片合成：【${target.name}】！`;
                 rewardDesc = `戰鬥力 +${target.cp}（快到行囊穿戴吧！）`;
                 rewardImg = target.icon || target.src;
+                rewardFallback = target.type === 'pet' ? FALLBACK_ICONS.pet : (target.type === 'sword' ? FALLBACK_ICONS.sword : FALLBACK_ICONS.chest);
                 addStudentLog(s, 'plus', `合成【${target.name}】`, `消耗 ${sh.need} 片${sh.name}`);
             } else {
                 const bonus = sh.fallbackCoins;
@@ -3392,7 +3426,9 @@
         openInventory(studentId, true);
 
         const overlay = document.getElementById('item-get-overlay');
-        document.getElementById('item-get-img').src = rewardImg;
+        const getImg = document.getElementById('item-get-img');
+        getImg.onerror = function() { this.src = rewardFallback; this.onerror = null; };
+        getImg.src = rewardImg;
         document.getElementById('item-get-name').innerText = rewardTitle;
         document.getElementById('item-get-desc').innerText = rewardDesc;
         overlay.style.display = 'flex';
@@ -3498,9 +3534,12 @@
             showCancel: true,
             confirmText: "✨ 立即啟動",
             onConfirm: () => {
-                pushUndoSnapshot(`${s.name} 啟動【${item.name}】`);
                 const idx = s.inventory.indexOf(uniqueId);
-                if (idx !== -1) s.inventory.splice(idx, 1);
+                if (idx === -1) { showNotify("此道具已不在行囊中，操作已取消。"); openInventory(studentId, true); return; }
+                if (!s.activeBuffs) s.activeBuffs = { exp2x: false, coin2x: false, shield: false };
+                if (s.activeBuffs[item.buffKey]) { showNotify(`✨ ${s.name} 身上已有【${item.name}】效果生效中！`); return; }
+                pushUndoSnapshot(`${s.name} 啟動【${item.name}】`);
+                s.inventory.splice(idx, 1);
                 s.activeBuffs[item.buffKey] = true;
                 addStudentLog(s, 'plus', `啟動【${item.name}】`, item.desc);
                 playSfx(sfxLevelUp, 'levelup');
@@ -3525,9 +3564,11 @@
             showCancel: true,
             confirmText: `🔥 確認熔煉 (+${refund})`,
             onConfirm: () => {
-                pushUndoSnapshot(`${s.name} 熔煉【${itemData.name}】(+${refund}妖丹)`);
                 const idx = s.inventory.indexOf(itemId);
-                if (idx !== -1) s.inventory.splice(idx, 1);
+                if (idx === -1) { showNotify("此裝備已不在行囊中，無法重複熔煉。"); openInventory(studentId, true); return; }
+                if (isItemEquippedOn(s, itemId)) { showNotify("裝備正穿戴中，請先卸下再熔煉。"); return; }
+                pushUndoSnapshot(`${s.name} 熔煉【${itemData.name}】(+${refund}妖丹)`);
+                s.inventory.splice(idx, 1);
                 s.coins = (Number(s.coins) || 0) + refund;
                 addStudentLog(s, 'shop', `+${refund} 妖丹`, `熔煉回收【${itemData.name}】`);
                 playSfx(sfxGetItem, 'levelup');
@@ -3558,9 +3599,10 @@
         if (!s || !item) return;
 
         const doConsume = () => {
-            pushUndoSnapshot(`核銷 ${s.name}【${item.name}】`);
             const idx = s.inventory.indexOf(uniqueId);
-            if (idx !== -1) s.inventory.splice(idx, 1);
+            if (idx === -1) { showNotify("此特權卡已核銷或不存在。"); openInventory(studentId, true); return; }
+            pushUndoSnapshot(`核銷 ${s.name}【${item.name}】`);
+            s.inventory.splice(idx, 1);
             addStudentLog(s, 'shop', '核銷特權卡', `已使用【${item.name}】`);
             playSfx(sfxWin, 'levelup');
             markDirtyAndSave(false);
@@ -3949,7 +3991,7 @@
         if (total <= 0) { wrap.style.display = 'none'; txt.innerText = ''; battleTimerLeft = 0; return; }
         wrap.style.display = 'block';
         battleTimerLeft = total;
-        battleTimerTotal = Math.max(total, battleTimerTotal || total);
+        battleTimerTotal = (customSec === null) ? total : Math.max(total, battleTimerTotal || total);
         txt.innerText = `⏱️ 剩餘 ${battleTimerLeft} 秒`;
         bar.style.width = `${Math.min(100, (battleTimerLeft / Math.max(1, battleTimerTotal)) * 100)}%`;
         battleTimerInterval = setInterval(() => {
@@ -4036,6 +4078,7 @@
             const info = getStudentInfo(preview);
             const sImg = document.getElementById('battle-student-img');
             document.getElementById('battle-student-name').innerText = preview.name;
+            sImg.className = info.outfitClass;
             sImg.src = info.battleAvatar;
             sImg.onerror = function() { this.src = info.fallbackAvatar; this.onerror = null; };
             document.getElementById('fighter-student').style.opacity = '1';
@@ -4087,7 +4130,6 @@
         const rBtn = document.getElementById('battle-rescue-btn');
         const rCnt = countRescueTokens(student);
         if (rBtn) { rBtn.style.display = rCnt > 0 ? 'inline-block' : 'none'; rBtn.innerText = `🆘 同門救援令 (×${rCnt})`; }
-        battleTimerTotal = Number(teachingConfig.battleTimerSec) || 0;
         document.getElementById('battle-controls-judge').style.display = 'flex';
         playSfx(sfxLevelUp, 'levelup');
     }
@@ -4194,8 +4236,8 @@
                 addStudentLog(s, 'plus', '掉落神兵', `歷練獲得【${item.name}】`);
                 const overlay = document.getElementById('item-get-overlay');
                 const dropImg = document.getElementById('item-get-img');
-                dropImg.src = item.icon;
                 dropImg.onerror = function() { this.src = FALLBACK_ICONS.sword; this.onerror = null; };
+                dropImg.src = item.icon;
                 document.getElementById('item-get-name').innerText = `獲得神兵：${item.name}！`;
                 document.getElementById('item-get-desc').innerText = `戰鬥力 +${item.cp}`;
                 overlay.style.display = 'flex';
@@ -4206,6 +4248,7 @@
                 addStudentLog(s, 'plus', `+${bonusCoins} 妖丹`, '初階神兵已全集齊，寶箱加碼折現');
                 const overlay = document.getElementById('item-get-overlay');
                 const dropImg = document.getElementById('item-get-img');
+                dropImg.onerror = null;
                 dropImg.src = FALLBACK_ICONS.chest;
                 document.getElementById('item-get-name').innerText = `寶箱加碼 +${bonusCoins} 妖丹！`;
                 document.getElementById('item-get-desc').innerText = '初階神兵已全部集齊，自動轉化為靈石妖丹！';
@@ -4249,7 +4292,7 @@
 
     function exportToFile() {
         try {
-            const payload = { version: '8.2', students, teachingConfig };
+            const payload = { version: '8.3', students, teachingConfig };
             const dataStr = JSON.stringify(payload, null, 4);
             const dataBlob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(dataBlob);
@@ -4274,18 +4317,26 @@
         reader.onload = function(e) {
             try {
                 const importedData = JSON.parse(e.target.result);
+                const isLegacyArray = Array.isArray(importedData);
+                const isStructuredSave = !!(importedData && Array.isArray(importedData.students));
+                if (!isLegacyArray && !isStructuredSave) {
+                    showCustomModal({ title: "匯入失敗", msg: "檔案格式不符，請選擇正確的宗門進度 JSON 檔案。" });
+                    return;
+                }
                 if (students.length > 0) pushUndoSnapshot('匯入 save.json 覆蓋前狀態');
-                if (Array.isArray(importedData)) {
+                if (isLegacyArray) {
                     students = normalizeStudentList(importedData);
-                } else if (importedData && Array.isArray(importedData.students)) {
+                    // 舊版純陣列存檔不含新班級團戰與點名紀錄，主動重置避免殘留上一班狀態
+                    teachingConfig.bossRaid = createDefaultBossRaid();
+                    teachingConfig.pickedStudentIds = [];
+                } else {
                     students = normalizeStudentList(importedData.students);
                     const cfg = importedData.teachingConfig || importedData.config;
                     if (cfg && typeof cfg === 'object') {
-                        teachingConfig = normalizeConfig(Object.assign({}, teachingConfig, cfg));
+                        teachingConfig = normalizeConfig(Object.assign({}, createDefaultConfig(true), cfg));
+                    } else {
+                        teachingConfig.bossRaid = createDefaultBossRaid();
                     }
-                } else {
-                    showCustomModal({ title: "匯入失敗", msg: "檔案格式不符，請選擇正確的宗門進度 JSON 檔案。" });
-                    return;
                 }
                 teachingConfig.pickedStudentIds = teachingConfig.pickedStudentIds.filter(id => students.some(s => s.id === id));
                 currentInvStudentId = null;
@@ -4293,6 +4344,8 @@
                 saveData(false);
                 renderSectVein();
                 renderGrid();
+                updatePickPoolUI();
+                updateUndoUI();
                 showNotify(`📥 成功讀取並匯入 ${students.length} 位弟子進度！`);
             } catch (error) {
                 showCustomModal({ title: "解析失敗", msg: "無法解析此檔案，請確認它是有效的 JSON 存檔。" });
@@ -4337,10 +4390,12 @@
     let bossCurrentChallengerId = null;
     let bossTimerInterval = null;
     let bossRollTimer = null;
+    let bossActionTimer = null;
 
     function clearBossTimers() {
         if (bossTimerInterval) { clearInterval(bossTimerInterval); bossTimerInterval = null; }
         if (bossRollTimer) { clearTimeout(bossRollTimer); bossRollTimer = null; }
+        if (bossActionTimer) { clearTimeout(bossActionTimer); bossActionTimer = null; }
     }
 
     function openBossModal() {
@@ -4533,6 +4588,7 @@
             chalWrap.style.opacity = '0.28';
             document.getElementById('boss-challenger-name').innerText = defeated ? '🏆 全班凱旋！' : '等待勇士出列';
             const cImg = document.getElementById('boss-challenger-img');
+            cImg.className = '';
             cImg.src = FALLBACK_ICONS.avatarMale;
             document.getElementById('boss-challenger-cp').innerText = '';
         }
@@ -4746,7 +4802,7 @@
         if (total <= 0) { wrap.style.display = 'none'; txt.innerText = ''; bossTimerLeft = 0; return; }
         wrap.style.display = 'block';
         bossTimerLeft = total;
-        bossTimerTotal = Math.max(total, bossTimerTotal || total);
+        bossTimerTotal = (customSec === null) ? total : Math.max(total, bossTimerTotal || total);
         txt.innerText = `⏱️ 剩餘 ${bossTimerLeft} 秒`;
         bar.style.width = `${Math.min(100, (bossTimerLeft / Math.max(1, bossTimerTotal)) * 100)}%`;
         bossTimerInterval = setInterval(() => {
@@ -4788,6 +4844,8 @@
         const s = getStudentById(bossCurrentChallengerId);
         const br = teachingConfig.bossRaid;
         if (!s || !br || br.currentHp <= 0) return;
+        // 立刻隱藏判定按鈕，避免電子白板連點觸發重複傷害或重複輪次
+        document.getElementById('boss-controls-judge').style.display = 'none';
 
         const boss = BOSS_CATALOG[br.bossId] || BOSS_CATALOG.boss_flame;
         const enemyImg = document.getElementById('boss-enemy-img');
@@ -4863,7 +4921,8 @@
                 if (br.mode === 'groups' && activeGroups.length > 0) {
                     br.turnGroupIndex = (br.turnGroupIndex + 1) % activeGroups.length;
                 }
-                setTimeout(() => {
+                bossActionTimer = setTimeout(() => {
+                    bossActionTimer = null;
                     bossCurrentChallengerId = null;
                     markDirtyAndSave(false);
                     renderGrid();
@@ -4878,7 +4937,8 @@
                 if (br.mode === 'groups' && activeGroups.length > 0) {
                     br.turnGroupIndex = (br.turnGroupIndex + 1) % activeGroups.length;
                 }
-                setTimeout(() => {
+                bossActionTimer = setTimeout(() => {
+                    bossActionTimer = null;
                     chalImg.classList.remove('shake-effect');
                     bossCurrentChallengerId = null;
                     markDirtyAndSave(false);
@@ -5434,15 +5494,17 @@
         const squadTitle = grp !== '未分組' ? `【${grp}】同門隊友` : '全班同門夥伴';
 
         playSfx(sfxLevelUp, 'levelup');
+        let extendedTimer = false;
         if (context === 'boss') {
             fxTreasureBurst(document.getElementById('boss-challenger-img'));
-            document.getElementById('boss-msg').innerText = `🆘 ${s.name} 發動【同門救援令】！請 ${squadTitle}（${matePreview || '同桌夥伴'}）立即提示支援（+10秒）！`;
+            const qBoxVisible = document.getElementById('boss-question-box').style.display !== 'none';
+            if (qBoxVisible && (bossTimerLeft > 0 || (Number(teachingConfig.battleTimerSec) || 0) > 0)) {
+                startBossTimer(bossTimerLeft + 10);
+                extendedTimer = true;
+            }
+            document.getElementById('boss-msg').innerText = `🆘 ${s.name} 發動【同門救援令】！請 ${squadTitle}（${matePreview || '同桌夥伴'}）立即提示支援${extendedTimer ? '（+10秒）' : ''}！`;
             if (teachingConfig.bossRaid?.logs) {
                 teachingConfig.bossRaid.logs.unshift(`🆘 ${s.name} 燃放【同門救援令】，號召 ${squadTitle} 協力答題！`);
-            }
-            if (bossTimerLeft > 0 || (Number(teachingConfig.battleTimerSec) || 0) > 0) {
-                bossTimerTotal = Math.max(bossTimerTotal, bossTimerLeft + 10);
-                startBossTimer(bossTimerLeft + 10);
             }
             const brBtn = document.getElementById('boss-rescue-btn');
             const leftCnt = countRescueTokens(s);
@@ -5450,18 +5512,19 @@
             renderBossScoreboards();
         } else {
             fxTreasureBurst(document.getElementById('battle-student-img'));
-            document.getElementById('battle-msg').innerText = `🆘 ${s.name} 發動【同門救援令】！請 ${squadTitle}（${matePreview || '同桌夥伴'}）立即支援提示（+10秒）！`;
-            if (battleTimerLeft > 0 || (Number(teachingConfig.battleTimerSec) || 0) > 0) {
-                battleTimerTotal = Math.max(battleTimerTotal, battleTimerLeft + 10);
+            const qBoxVisible = document.getElementById('battle-question-box').style.display !== 'none';
+            if (qBoxVisible && (battleTimerLeft > 0 || (Number(teachingConfig.battleTimerSec) || 0) > 0)) {
                 startBattleTimer(battleTimerLeft + 10);
+                extendedTimer = true;
             }
+            document.getElementById('battle-msg').innerText = `🆘 ${s.name} 發動【同門救援令】！請 ${squadTitle}（${matePreview || '同桌夥伴'}）立即支援提示${extendedTimer ? '（+10秒）' : ''}！`;
             const rBtn = document.getElementById('battle-rescue-btn');
             const leftCnt = countRescueTokens(s);
             if (rBtn) { rBtn.style.display = leftCnt > 0 ? 'inline-block' : 'none'; rBtn.innerText = `🆘 同門救援令 (×${leftCnt})`; }
         }
         markDirtyAndSave(false);
         renderGrid();
-        showNotify(`🆘 ${s.name} 已發動同門救援令，答題倒數 +10 秒！`);
+        showNotify(extendedTimer ? `🆘 ${s.name} 已發動同門救援令，答題倒數 +10 秒！` : `🆘 ${s.name} 已發動同門救援令，請同門隊友支援提示！`);
     }
 
 </script>
