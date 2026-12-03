@@ -2875,7 +2875,7 @@
     function toggleTeacherMode() {
         if (!isTeacherMode) {
             showCustomModal({
-                title: "師尊驗證", msg: "請輸入口令 (預設: admin)", hasInput: true, isPassword: true, showCancel: true,
+                title: "師尊驗證", msg: "請輸入口令", hasInput: true, isPassword: true, showCancel: true,
                 onConfirm: (val) => {
                     if (TEACHER_CODES.includes((val || '').trim())) {
                         isTeacherMode = true; document.getElementById('loginBtn').innerText = "🔓 師尊登出";
