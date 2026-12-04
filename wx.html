@@ -3349,6 +3349,187 @@
                     background: rgba(245, 158, 11, 0.22);
                     box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
                 }
+
+        /* ====== 【V9.5 新增】閉關打坐・自訂快捷鈕・裝備淬鍊強化與套裝共鳴 ====== */
+        #meditation-modal, #quickbtn-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 8, 6, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 3200;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .med-stage {
+            position: relative;
+            background: radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.9));
+            border: 2px solid var(--border-gold);
+            border-radius: 14px;
+            padding: 18px 14px;
+            text-align: center;
+            overflow: hidden;
+            transition: background 0.35s ease, border-color 0.35s ease;
+        }
+        .med-stage.disturbed {
+            background: radial-gradient(circle at 50% 42%, rgba(239, 68, 68, 0.38), rgba(45, 10, 10, 0.94));
+            border-color: #ef4444;
+            animation: medShake 0.4s ease-in-out;
+        }
+        @keyframes medShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .med-orb-wrap {
+            width: 118px;
+            height: 118px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(103, 232, 249, 0.45), rgba(14, 116, 144, 0.12) 68%, transparent 72%);
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+            position: relative;
+        }
+        .med-orb-wrap.running {
+            animation: medPulse 2.8s ease-in-out infinite;
+        }
+        .med-stage.disturbed .med-orb-wrap {
+            background: radial-gradient(circle, rgba(248, 113, 113, 0.55), rgba(153, 27, 27, 0.18) 68%, transparent 72%);
+            box-shadow: 0 0 28px rgba(239, 68, 68, 0.65);
+        }
+        @keyframes medPulse {
+            0%, 100% { transform: scale(0.96); box-shadow: 0 0 20px rgba(56, 189, 248, 0.4); }
+            50% { transform: scale(1.06); box-shadow: 0 0 36px rgba(103, 232, 249, 0.85); }
+        }
+        .med-timer-digits {
+            font-size: 2.35rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fef08a;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+            font-variant-numeric: tabular-nums;
+        }
+        .med-db-bar-wrap {
+            position: relative;
+            height: 18px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .med-db-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #22c55e, #facc15 65%, #ef4444 92%);
+            transition: width 0.08s linear;
+        }
+        .med-db-threshold-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #ffffff;
+            box-shadow: 0 0 6px #ef4444;
+        }
+        .quickbtn-row {
+            display: grid;
+            grid-template-columns: 1.4fr 0.75fr 0.75fr 0.85fr auto;
+            gap: 6px;
+            align-items: center;
+            padding: 8px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.14);
+            border: 1px solid var(--border-color);
+        }
+        body.academy-mode .quickbtn-row {
+            background: rgba(139, 90, 43, 0.08);
+        }
+        /* 裝備淬鍊 +1 ~ +5 發光邊框與徽章 */
+        .enh-badge {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-size: 0.68rem;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 6px;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+            z-index: 3;
+            pointer-events: none;
+        }
+        .enh-lv-1 { border-color: #22c55e !important; box-shadow: 0 0 8px rgba(34, 197, 94, 0.55) !important; }
+        .enh-lv-1 .enh-badge, .enh-pill-1 { background: linear-gradient(135deg, #16a34a, #22c55e); }
+        .enh-lv-2 { border-color: #38bdf8 !important; box-shadow: 0 0 10px rgba(56, 189, 248, 0.65) !important; }
+        .enh-lv-2 .enh-badge, .enh-pill-2 { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+        .enh-lv-3 { border-color: #c084fc !important; box-shadow: 0 0 12px rgba(192, 132, 252, 0.75) !important; }
+        .enh-lv-3 .enh-badge, .enh-pill-3 { background: linear-gradient(135deg, #7c3aed, #c084fc); }
+        .enh-lv-4 { border-color: #facc15 !important; box-shadow: 0 0 14px rgba(250, 204, 21, 0.85) !important; }
+        .enh-lv-4 .enh-badge, .enh-pill-4 { background: linear-gradient(135deg, #d97706, #facc15); color: #1c1008; text-shadow: none; }
+        .enh-lv-5 {
+            border-color: #f472b6 !important;
+            box-shadow: 0 0 16px rgba(244, 114, 182, 0.9), 0 0 24px rgba(250, 204, 21, 0.65) !important;
+            animation: enhRainbow 2.2s linear infinite;
+        }
+        .enh-lv-5 .enh-badge, .enh-pill-5 { background: linear-gradient(135deg, #ec4899, #facc15, #38bdf8); color: #1c1008; text-shadow: none; }
+        @keyframes enhRainbow {
+            0%, 100% { box-shadow: 0 0 14px rgba(244, 114, 182, 0.9), 0 0 20px rgba(250, 204, 21, 0.6); }
+            50% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 26px rgba(192, 132, 252, 0.85); }
+        }
+        .companion-img.enh-glow-1, .companion-mount.enh-glow-1 { filter: drop-shadow(0 0 4px #22c55e); }
+        .companion-img.enh-glow-2, .companion-mount.enh-glow-2 { filter: drop-shadow(0 0 5px #38bdf8); }
+        .companion-img.enh-glow-3, .companion-mount.enh-glow-3 { filter: drop-shadow(0 0 6px #c084fc); }
+        .companion-img.enh-glow-4, .companion-mount.enh-glow-4 { filter: drop-shadow(0 0 7px #facc15); }
+        .companion-img.enh-glow-5, .companion-mount.enh-glow-5 { filter: drop-shadow(0 0 8px #f472b6) drop-shadow(0 0 4px #fde047); }
+        .set-resonance-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #0f766e, #0d9488);
+            color: #ffffff;
+            border: 1px solid #5eead4;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
+        .set-resonance-badge.tier-4 {
+            background: linear-gradient(135deg, #9333ea, #d97706, #ec4899);
+            border-color: #fef08a;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+        }
+        .forge-set-card {
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        body.academy-mode .forge-set-card { background: rgba(139, 90, 43, 0.08); }
+        .forge-set-card.active-2 { border-color: #14b8a6; background: rgba(20, 184, 166, 0.12); }
+        .forge-set-card.active-4 { border-color: #facc15; background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(250, 204, 21, 0.18)); box-shadow: 0 0 12px rgba(250, 204, 21, 0.3); }
+        .forge-item-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.14);
+        }
+        body.academy-mode .forge-item-row { background: rgba(255, 250, 240, 0.85); }
+        .forge-item-row img { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; border-radius: 8px; }
     </style>
 </head>
 
@@ -3366,7 +3547,7 @@
             <div style="display: flex; align-items: center; gap: 14px;">
                 <img id="header-icon" class="pixel-art" src="" width="48" height="48" alt="宗門印">
                 <div>
-                    <h1>宗門名錄 <span style="font-size:0.85rem; opacity:0.8;">V9.4 賽璐璐手繪仙俠美術版</span></h1>
+                    <h1>宗門名錄 <span style="font-size:0.85rem; opacity:0.8;">V9.5 閉關打坐・自訂鈕・裝備淬鍊版</span></h1>
                     <div class="autosave-pill" title="每次變動皆即時靜默存檔至本機（上課不跳通知干擾）">
                         <span class="autosave-dot" id="autosave-dot"></span>
                         <span id="autosave-text">即時存檔就緒</span>
@@ -3380,6 +3561,7 @@
                     <button class="pixel-btn gold" onclick="openLeaderboard()">🏆 榮譽榜</button>
                     <button class="pixel-btn purple" onclick="openBattleModal()">⚔️ 隨機歷練</button>
                     <button class="pixel-btn primary" onclick="openBossModal()">🔥 妖王團戰</button>
+                    <button class="pixel-btn success" onclick="openMeditationModal()" title="課堂專注倒數計時＋可選麥克風分貝監測">🧘 閉關打坐</button>
                     <button class="pixel-btn teacher-only" id="undoBtn" onclick="undoLastAction()" disabled
                         title="尚無可復原的操作（快捷鍵 Ctrl+Z）">↩️ 復原 (0)</button>
                     <button id="loginBtn" class="pixel-btn" onclick="toggleTeacherMode()">🔑 師尊登入</button>
@@ -3403,6 +3585,7 @@
                     <button class="pixel-btn success" onclick="addStudent()">招收</button>
                     <button class="pixel-btn info" onclick="openBatchModal()">📚 批量生成</button>
                     <button class="pixel-btn purple" onclick="openBatchActionModal()">⚡ 批量加減分</button>
+                    <button class="pixel-btn gold" onclick="openQuickBtnModal()" title="自訂學生卡片上的常用加扣分快捷鈕">⚙️ 自訂快捷鈕</button>
                     <button class="pixel-btn info" onclick="openQuestionModal()">📝 歷練題庫</button>
                     <button class="pixel-btn" onclick="saveData(true)">💾 存檔</button>
                     <button class="pixel-btn gold" onclick="exportToFile()">📤 匯出 save 檔</button>
@@ -4062,6 +4245,8 @@
                     style="min-height:auto; padding:6px 11px;" onclick="setInvMode('equip')">⚔️ 穿戴／使用</button>
                 <button class="pixel-btn purple action-btn-small" id="invModeCraftBtn"
                     style="min-height:auto; padding:6px 11px;" onclick="setInvMode('craft')">⚒️ 碎片合成</button>
+                <button class="pixel-btn gold action-btn-small" id="invModeForgeBtn"
+                    style="min-height:auto; padding:6px 11px;" onclick="setInvMode('forge')">⚒️ 淬鍊／套裝</button>
                 <button class="pixel-btn action-btn-small" id="invModeSmeltBtn"
                     style="min-height:auto; padding:6px 11px;" onclick="setInvMode('smelt')">🔥 舊裝備熔煉 (50%)</button>
             </div>
@@ -4069,11 +4254,125 @@
                 點擊裝備可穿戴／卸下；點擊青框丹藥立即啟動；橘框特權卡由師尊核銷</p>
             <div id="inv-container" class="inventory-grid"></div>
             <div id="inv-craft-container" class="craft-list" style="display:none;"></div>
+            <div id="inv-forge-container" class="craft-list" style="display:none;"></div>
             <div id="inv-detail-bar" class="inv-detail-bar">游標移至物品上方可檢視詳細戰力與說明，點擊即可裝備、啟動丹藥、熔煉或核銷。</div>
             <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
                 <button class="pixel-btn gold" onclick="openShopForCurrent()">💰 萬寶閣</button>
                 <button class="pixel-btn purple" onclick="openCosmeticFromInv()">🎨 門派外觀</button>
                 <button class="pixel-btn" onclick="closeInventoryModal()">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 【V9.5 新增】課堂靜心打坐計時器（專注／麥克風分貝管理） -->
+    <div id="meditation-modal">
+        <div class="pixel-border"
+            style="background:var(--panel-bg); padding:20px; width:95%; max-width:560px; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <h3 style="margin:0; color:var(--text-gold);">🧘 閉關修煉・課堂靜心打坐</h3>
+                <button class="pixel-btn action-btn-small" style="min-height:auto; padding:4px 10px;" onclick="closeMeditationModal()">✕ 關閉</button>
+            </div>
+
+            <div id="med-stage" class="med-stage">
+                <div id="med-orb" class="med-orb-wrap">
+                    <span id="med-orb-icon" style="font-size:3.1rem;">🧘</span>
+                </div>
+                <div id="med-timer-display" class="med-timer-digits">10:00</div>
+                <div id="med-status-text" style="font-weight:bold; font-size:0.95rem; color:#bae6fd; margin-top:4px;">
+                    準備入定：設定時間後點擊「開始閉關」，全班保持安靜即可聚集靈氣！
+                </div>
+                <div style="margin-top:10px; display:flex; flex-direction:column; gap:4px;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#e2e8f0;">
+                        <span>✨ 靈氣穩定度：<strong id="med-stability-text">100%</strong></span>
+                        <span>⚠️ 靈氣紊亂次數：<strong id="med-disturb-count">0</strong></span>
+                    </div>
+                    <div style="height:10px; border-radius:999px; background:rgba(0,0,0,0.45); overflow:hidden; border:1px solid rgba(255,255,255,0.2);">
+                        <div id="med-progress-fill" style="height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#a78bfa,#facc15); transition:width 0.3s ease;"></div>
+                    </div>
+                </div>
+                <div id="med-monster-alert" style="display:none; margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(153,27,27,0.75); border:1.5px solid #fca5a5; color:#fef2f2; font-size:0.86rem;">
+                    <strong>👹 噪音過大！靈氣紊亂引來妖獸窺視！</strong>
+                    <div style="margin-top:6px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                        <button class="pixel-btn primary action-btn-small" style="min-height:auto; padding:5px 12px;" onclick="triggerMeditationMonsterBattle()">⚔️ 立刻驅逐驚擾妖獸</button>
+                        <button class="pixel-btn action-btn-small" style="min-height:auto; padding:5px 12px;" onclick="dismissMeditationAlert()">🧘 重新定心繼續</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 麥克風分貝監測面板 -->
+            <div style="padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:rgba(0,0,0,0.12);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                    <label style="display:flex; align-items:center; gap:6px; font-weight:bold; cursor:pointer; font-size:0.88rem;">
+                        <input type="checkbox" id="med-mic-toggle" onchange="onMedMicToggleChange()">
+                        🎙️ 啟用麥克風分貝監測（過吵自動警報）
+                    </label>
+                    <span id="med-db-readout" style="font-size:0.84rem; font-weight:bold; color:var(--text-muted);">未啟用</span>
+                </div>
+                <div class="med-db-bar-wrap">
+                    <div id="med-db-fill" class="med-db-bar-fill"></div>
+                    <div id="med-db-thresh-line" class="med-db-threshold-line" style="left:62%;"></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:6px; font-size:0.8rem; color:var(--text-muted);">
+                    <span>警戒門檻：</span>
+                    <input type="range" id="med-db-threshold" min="35" max="90" value="62" style="flex:1;" oninput="updateMedThresholdUI()">
+                    <strong id="med-db-thresh-val" style="min-width:46px; text-align:right; color:var(--text-gold);">62 dB</strong>
+                </div>
+            </div>
+
+            <!-- 時間與獎勵設定 -->
+            <div style="display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:rgba(0,0,0,0.08);">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <span style="font-size:0.84rem; font-weight:bold;">⏱️ 時長：</span>
+                    <button class="pixel-btn action-btn-small" style="min-height:auto; padding:4px 9px;" onclick="setMedMinutes(5)">5分</button>
+                    <button class="pixel-btn action-btn-small" style="min-height:auto; padding:4px 9px;" onclick="setMedMinutes(10)">10分</button>
+                    <button class="pixel-btn action-btn-small" style="min-height:auto; padding:4px 9px;" onclick="setMedMinutes(15)">15分</button>
+                    <button class="pixel-btn action-btn-small" style="min-height:auto; padding:4px 9px;" onclick="setMedMinutes(25)">25分番茄</button>
+                    <input type="number" id="med-minutes-input" value="10" min="1" max="90" style="width:58px;" onchange="syncMedMinutesInput()">
+                    <span style="font-size:0.82rem;">分鐘</span>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:0.84rem;">
+                    <span>🎁 閉關圓滿全班獎勵：修為 +</span>
+                    <input type="number" id="med-reward-exp" value="50" min="0" max="500" style="width:62px;">
+                    <span>妖丹 +</span>
+                    <input type="number" id="med-reward-coins" value="30" min="0" max="500" style="width:62px;">
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                <button class="pixel-btn success" id="med-start-btn" onclick="startOrPauseMeditation()">🧘 開始閉關</button>
+                <button class="pixel-btn gold" id="med-finish-now-btn" onclick="completeMeditationEarly()" style="display:none;">✨ 提前出關領獎</button>
+                <button class="pixel-btn primary" id="med-reset-btn" onclick="resetMeditationTimer()">🔄 重置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 【V9.5 新增】師尊自訂常用加扣分快捷鈕管理視窗 -->
+    <div id="quickbtn-modal">
+        <div class="pixel-border"
+            style="background:var(--panel-bg); padding:20px; width:95%; max-width:640px; max-height:88vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <h3 style="margin:0; color:var(--text-gold);">⚙️ 自訂學生卡片加扣分快捷鈕</h3>
+                <button class="pixel-btn action-btn-small" style="min-height:auto; padding:4px 10px;" onclick="closeQuickBtnModal()">✕ 關閉</button>
+            </div>
+            <p style="margin:0; font-size:0.84rem; color:var(--text-muted);">
+                可自由設定 2～8 顆按鈕名稱、修為（正/負）與妖丹（正/負），支援同時加減修為與妖丹，儲存後立即套用至全班卡片。
+            </p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span style="font-size:0.82rem; font-weight:bold;">📋 年級範本：</span>
+                <button class="pixel-btn info action-btn-small" style="min-height:auto; padding:4px 9px;" onclick="applyQuickBtnPreset('lower')">低年級常規</button>
+                <button class="pixel-btn purple action-btn-small" style="min-height:auto; padding:4px 9px;" onclick="applyQuickBtnPreset('upper')">中高年級課業</button>
+                <button class="pixel-btn action-btn-small" style="min-height:auto; padding:4px 9px;" onclick="applyQuickBtnPreset('classic')">經典原版 (6鈕)</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1.4fr 0.75fr 0.75fr 0.85fr auto; gap:6px; font-size:0.78rem; font-weight:bold; color:var(--text-muted); padding:0 8px;">
+                <span>按鈕名稱</span><span>修為 (+/-)</span><span>妖丹 (+/-)</span><span>色系</span><span>操作</span>
+            </div>
+            <div id="quickbtn-editor-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
+                <button class="pixel-btn info action-btn-small" onclick="addQuickBtnEditorRow()">＋ 新增快捷鈕</button>
+                <div style="display:flex; gap:8px;">
+                    <button class="pixel-btn success" onclick="saveQuickBtnEditor()">💾 儲存並套用全班</button>
+                    <button class="pixel-btn" onclick="closeQuickBtnModal()">取消</button>
+                </div>
             </div>
         </div>
     </div>
@@ -6074,7 +6373,8 @@
                 sectReward: '全班觀賞精選影片一節課',
                 bossRaid: createDefaultBossRaid(),
                 hallOfFame: [],
-                teacherPassHash: curPassHash
+                teacherPassHash: curPassHash,
+                quickButtons: createDefaultQuickButtons()
             };
         }
 
@@ -6493,6 +6793,17 @@
             merged.bossRaid.dmgByGroup = (merged.bossRaid.dmgByGroup && typeof merged.bossRaid.dmgByGroup === 'object') ? merged.bossRaid.dmgByGroup : {};
             merged.bossRaid.logs = Array.isArray(merged.bossRaid.logs) ? merged.bossRaid.logs.slice(0, 25) : [];
             merged.bossRaid.totalHits = Math.max(0, Math.floor(Number(merged.bossRaid.totalHits) || 0));
+            if (Array.isArray(raw.quickButtons) && raw.quickButtons.length >= 2) {
+                merged.quickButtons = raw.quickButtons.slice(0, 8).map((b, i) => ({
+                    id: String(b?.id || ('qb_' + (i + 1))),
+                    label: String(b?.label || '快捷鈕').trim().slice(0, 14) || '快捷鈕',
+                    exp: Math.max(-9999, Math.min(9999, Math.trunc(Number(b?.exp) || 0))),
+                    coins: Math.max(-9999, Math.min(9999, Math.trunc(Number(b?.coins) || 0))),
+                    style: ['success', 'gold', 'info', 'purple', 'primary', 'danger'].includes(b?.style) ? b.style : 'success'
+                }));
+            } else {
+                merged.quickButtons = createDefaultQuickButtons();
+            }
             merged.bossRaid.rewardClaimed = !!merged.bossRaid.rewardClaimed;
             merged.hallOfFame = Array.isArray(merged.hallOfFame) ? merged.hallOfFame.slice(0, 30) : [];
             merged.teacherPassHash = (typeof merged.teacherPassHash === 'string') ? merged.teacherPassHash.trim() : '';
@@ -6631,11 +6942,13 @@
             const lvl = calculateLevel(exp);
             let cp = (lvl * 100) + Math.floor(exp * 0.1);
             if (student.equipped) {
-                if (student.equipped.pet) { const item = getItemData(student.equipped.pet); if (item) cp += (item.cp || 300); }
-                if (student.equipped.sword) { const item = getItemData(student.equipped.sword); if (item) cp += (item.cp || 500); }
-                if (student.equipped.armor) { const item = getItemData(student.equipped.armor); if (item) cp += (item.cp || 320); }
-                if (student.equipped.mount) { const item = getItemData(student.equipped.mount); if (item) cp += (item.cp || 900); }
+                if (student.equipped.pet) { const item = getItemData(student.equipped.pet); if (item) cp += getEnhancedItemCp(student, student.equipped.pet, item.cp || 300); }
+                if (student.equipped.sword) { const item = getItemData(student.equipped.sword); if (item) cp += getEnhancedItemCp(student, student.equipped.sword, item.cp || 500); }
+                if (student.equipped.armor) { const item = getItemData(student.equipped.armor); if (item) cp += getEnhancedItemCp(student, student.equipped.armor, item.cp || 320); }
+                if (student.equipped.mount) { const item = getItemData(student.equipped.mount); if (item) cp += getEnhancedItemCp(student, student.equipped.mount, item.cp || 900); }
             }
+            const setBonuses = getStudentSetBonuses(student);
+            setBonuses.forEach(b => { cp += b.cp; });
             if (student.title && TITLES[student.title]) cp += TITLES[student.title].bonus?.cp || 0;
             return cp;
         }
@@ -7314,7 +7627,7 @@
 
         function setInvMode(mode) {
             playSfx(sfxClick, 'click');
-            invMode = (mode === 'smelt' || mode === 'craft') ? mode : 'equip';
+            invMode = (mode === 'smelt' || mode === 'craft' || mode === 'forge') ? mode : 'equip';
             if (currentInvStudentId) openInventory(currentInvStudentId, true);
         }
 
@@ -7503,6 +7816,7 @@
 
             const eqBtn = document.getElementById('invModeEquipBtn');
             const crBtn = document.getElementById('invModeCraftBtn');
+            const fgBtn = document.getElementById('invModeForgeBtn');
             const smBtn = document.getElementById('invModeSmeltBtn');
             const hintEl = document.getElementById('inv-mode-hint');
             const readyCraft = hasCraftableShard(s);
@@ -7510,27 +7824,43 @@
                 eqBtn.className = `pixel-btn action-btn-small ${invMode === 'equip' ? 'info' : ''}`;
                 crBtn.className = `pixel-btn action-btn-small ${invMode === 'craft' ? 'gold' : 'purple'}`;
                 crBtn.innerText = readyCraft ? '⚒️ 碎片合成 (可合成!)' : '⚒️ 碎片合成';
+                if (fgBtn) fgBtn.className = `pixel-btn action-btn-small ${invMode === 'forge' ? 'success' : 'gold'}`;
                 smBtn.className = `pixel-btn action-btn-small ${invMode === 'smelt' ? 'primary' : ''}`;
                 hintEl.innerText = invMode === 'smelt'
                     ? '🔥 熔煉模式：點擊未穿戴的神兵／靈獸／法寶／坐騎回收 50% 妖丹'
                     : invMode === 'craft'
                         ? '⚒️ 秘境碎片僅由歷練、寶箱、妖王團戰與宗門靈脈達標掉落，集滿 5 片免費合成！'
-                        : '點擊裝備穿戴／卸下；點擊青框丹藥立即服用；橘框特權卡由師尊核銷';
+                        : invMode === 'forge'
+                            ? '⚒️ 鍛造淬鍊：消耗妖丹與秘境靈石強化裝備 (+1～+5，每級戰力 +15% 並發光)，集齊套裝再啟共鳴加成！'
+                            : '點擊裝備穿戴／卸下；點擊青框丹藥立即服用；橘框特權卡由師尊核銷';
             }
 
             const container = document.getElementById('inv-container');
             const craftBox = document.getElementById('inv-craft-container');
+            const forgeBox = document.getElementById('inv-forge-container');
             updateInvDetailBar(studentId, null, null, false);
 
             if (invMode === 'craft') {
                 container.style.display = 'none';
+                if (forgeBox) forgeBox.style.display = 'none';
                 craftBox.style.display = 'flex';
                 renderInvCraftPanel(s);
                 modal.style.display = 'flex';
                 return;
             }
+            if (invMode === 'forge') {
+                container.style.display = 'none';
+                craftBox.style.display = 'none';
+                if (forgeBox) {
+                    forgeBox.style.display = 'flex';
+                    renderInvForgePanel(s);
+                }
+                modal.style.display = 'flex';
+                return;
+            }
 
             craftBox.style.display = 'none';
+            if (forgeBox) forgeBox.style.display = 'none';
             container.style.display = 'grid';
             container.innerHTML = '';
 
@@ -7545,10 +7875,13 @@
                     const refund = getSmeltRefund(itemData);
                     const canSmelt = invMode === 'smelt' && isEquippableType(itemData.type) && !isEquipped && refund > 0;
                     const fallback = itemData.type === 'pet' ? FALLBACK_ICONS.pet : itemData.type === 'sword' ? FALLBACK_ICONS.sword : FALLBACK_ICONS.ticket;
+                    const enhLv = isEquippableType(itemData.type) ? getItemEnhanceLevel(s, itemId) : 0;
+                    const effCp = itemData.cp ? getEnhancedItemCp(s, itemId, itemData.cp) : 0;
                     const div = document.createElement('div');
-                    div.className = `inventory-item ${isEquipped ? 'equipped' : ''} ${isConsumable ? 'ticket-item' : ''} ${isStrategy ? 'strategy-item' : ''} ${canSmelt ? 'smelt-candidate' : ''} ${invMode === 'smelt' && !canSmelt ? 'smelt-disabled' : ''}`;
-                    div.title = `${itemData.name}${itemData.cp ? ` (戰力 +${itemData.cp})` : ''}\n${itemData.desc || ''}`;
+                    div.className = `inventory-item ${isEquipped ? 'equipped' : ''} ${enhLv > 0 ? 'enh-lv-' + enhLv : ''} ${isConsumable ? 'ticket-item' : ''} ${isStrategy ? 'strategy-item' : ''} ${canSmelt ? 'smelt-candidate' : ''} ${invMode === 'smelt' && !canSmelt ? 'smelt-disabled' : ''}`;
+                    div.title = `${itemData.name}${enhLv > 0 ? ' +' + enhLv : ''}${effCp ? ` (戰力 +${effCp})` : ''}\n${itemData.desc || ''}`;
                     div.innerHTML = `
+                    ${enhLv > 0 ? `<span class="enh-badge">+${enhLv}</span>` : ''}
                     ${canSmelt ? `<span class="smelt-price-pill">+${refund}</span>` : ''}
                     <img class="pixel-art" src="${itemData.icon || itemData.src || fallback}" onerror="this.src='${fallback}';this.onerror=null;">
                     <div class="inv-mini-label">${isEquipped ? '✓' : ''}${escapeHtml(itemData.name)}</div>`;
@@ -7864,25 +8197,33 @@
             let companionHtml = '';
             if (s.equipped?.mount) {
                 const mountData = getItemData(s.equipped.mount);
-                if (mountData) mountHtml = `<img src="${mountData.src || mountData.icon}" class="companion-mount" title="坐騎／背飾：${escapeHtml(mountData.name)}" onerror="this.style.display='none'">`;
+                const enh = getItemEnhanceLevel(s, s.equipped.mount);
+                if (mountData) mountHtml = `<img src="${mountData.src || mountData.icon}" class="companion-mount ${enh > 0 ? 'enh-glow-' + enh : ''}" title="坐騎／背飾：${escapeHtml(mountData.name)}${enh > 0 ? ' +' + enh : ''}" onerror="this.style.display='none'">`;
             }
             if (s.equipped?.armor) {
                 const armorData = getItemData(s.equipped.armor);
-                if (armorData) companionHtml += `<img src="${armorData.src || armorData.icon}" class="companion-img companion-armor" title="護身法寶：${escapeHtml(armorData.name)}" onerror="this.style.display='none'">`;
+                const enh = getItemEnhanceLevel(s, s.equipped.armor);
+                if (armorData) companionHtml += `<img src="${armorData.src || armorData.icon}" class="companion-img companion-armor ${enh > 0 ? 'enh-glow-' + enh : ''}" title="護身法寶：${escapeHtml(armorData.name)}${enh > 0 ? ' +' + enh : ''}" onerror="this.style.display='none'">`;
             }
             if (s.equipped?.pet) {
                 const petData = getItemData(s.equipped.pet);
-                if (petData) companionHtml += `<img src="${petData.src || petData.icon}" class="companion-img companion-pet" title="靈獸：${escapeHtml(petData.name)}" onerror="this.src='${FALLBACK_ICONS.pet}';this.onerror=null;">`;
+                const enh = getItemEnhanceLevel(s, s.equipped.pet);
+                if (petData) companionHtml += `<img src="${petData.src || petData.icon}" class="companion-img companion-pet ${enh > 0 ? 'enh-glow-' + enh : ''}" title="靈獸：${escapeHtml(petData.name)}${enh > 0 ? ' +' + enh : ''}" onerror="this.src='${FALLBACK_ICONS.pet}';this.onerror=null;">`;
             }
             if (s.equipped?.sword) {
                 const swordData = getItemData(s.equipped.sword);
-                if (swordData) companionHtml += `<img src="${swordData.src || swordData.icon}" class="companion-img companion-sword" title="神兵：${escapeHtml(swordData.name)}" onerror="this.src='${FALLBACK_ICONS.sword}';this.onerror=null;">`;
+                const enh = getItemEnhanceLevel(s, s.equipped.sword);
+                if (swordData) companionHtml += `<img src="${swordData.src || swordData.icon}" class="companion-img companion-sword ${enh > 0 ? 'enh-glow-' + enh : ''}" title="神兵：${escapeHtml(swordData.name)}${enh > 0 ? ' +' + enh : ''}" onerror="this.src='${FALLBACK_ICONS.sword}';this.onerror=null;">`;
             }
             let buffBadgesHtml = '';
             if (s.activeBuffs?.exp2x) buffBadgesHtml += `<span class="buff-badge" title="悟道丹生效中：下次獲得修為×2">💊修為×2</span>`;
             if (s.activeBuffs?.coin2x) buffBadgesHtml += `<span class="buff-badge buff-coin" title="聚寶符生效中：下次獲得妖丹×2">✨妖丹×2</span>`;
             if (s.activeBuffs?.shield) buffBadgesHtml += `<span class="buff-badge buff-shield" title="替身傀儡生效中：答錯免傷一次">🎎替身</span>`;
             if (hasCraftableShard(s)) buffBadgesHtml += `<span class="craft-ready-badge" title="行囊有滿 5 片碎片可立即合成！">⚒️可合成</span>`;
+            const activeSets = getStudentSetBonuses(s);
+            activeSets.forEach(sb => {
+                buffBadgesHtml += `<span class="set-resonance-badge ${sb.tier >= 4 ? 'tier-4' : ''}" title="${escapeHtml(sb.setName)}（${sb.count}/4 件共鳴）：CP +${sb.cp}">${escapeHtml(sb.title)}</span>`;
+            });
             const auraClass = info.level >= 50 ? 'aura-high' : (info.level >= 20 ? 'aura-mid' : 'aura-low');
             const card = document.createElement('div');
             card.className = `student-card pixel-border realm-tier-${info.realmTier} ${s.isAbsent ? 'is-absent' : ''}`;
@@ -7922,12 +8263,7 @@
                     <button class="pixel-btn action-btn-small" onclick="openHistoryModal(${s.id})">📜 日誌</button>
                 </div>
                 <div class="card-actions teacher-only">
-                    <button class="pixel-btn success action-btn-small" onclick="updateExpById(${s.id}, 30, '表現良好')">+30 表現</button>
-                    <button class="pixel-btn success action-btn-small" onclick="updateExpById(${s.id}, 100, '表現優秀')">+100 優秀</button>
-                    <button class="pixel-btn action-btn-small btn-deduct-exp" style="color:#ff8a8a; border-color:#581212" onclick="updateExpById(${s.id}, -30, '常規扣分')">-30 扣分</button>
-                    <button class="pixel-btn action-btn-small gold" onclick="updateCoinsById(${s.id}, 50, '善行賞賜')">+50 妖丹</button>
-                    <button class="pixel-btn action-btn-small primary" onclick="updateCoinsById(${s.id}, -50, '扣除妖丹')">-50 妖丹</button>
-                    <button class="pixel-btn action-btn-small success" onclick="updateExpById(${s.id}, 300, '奇遇獎勵')">+300 奇遇</button>
+                    ${renderStudentQuickButtonsHtml(s.id)}
                     <button class="pixel-btn action-btn-small info" style="grid-column: 1 / -1;" onclick="openTitleModal(${s.id})">👑 授予稱號</button>
                 </div>`;
             return card;
@@ -8402,7 +8738,7 @@
 
         function exportToFile() {
             try {
-                const payload = { version: '9.4', students, teachingConfig };
+                const payload = { version: '9.5', students, teachingConfig };
                 const dataStr = JSON.stringify(payload, null, 4);
                 const dataBlob = new Blob([dataStr], { type: 'application/json' });
                 const url = URL.createObjectURL(dataBlob);
@@ -10185,6 +10521,630 @@
             updateTeacherUI();
         }
 
+    
+        // ============================================================================
+        // ====== 【V9.5 新增系統 1】⚙️ 師尊自訂常用加扣分快捷鈕 ======================
+        // ============================================================================
+        function createDefaultQuickButtons() {
+            return [
+                { id: 'qb_1', label: '+30 表現', exp: 30, coins: 0, style: 'success' },
+                { id: 'qb_2', label: '+100 優秀', exp: 100, coins: 0, style: 'success' },
+                { id: 'qb_3', label: '-30 扣分', exp: -30, coins: 0, style: 'danger' },
+                { id: 'qb_4', label: '+50 妖丹', exp: 0, coins: 50, style: 'gold' },
+                { id: 'qb_5', label: '-50 妖丹', exp: 0, coins: -50, style: 'primary' },
+                { id: 'qb_6', label: '+300 奇遇', exp: 300, coins: 0, style: 'success' }
+            ];
+        }
+
+        function getActiveQuickButtons() {
+            if (!Array.isArray(teachingConfig?.quickButtons) || teachingConfig.quickButtons.length < 2) {
+                return createDefaultQuickButtons();
+            }
+            return teachingConfig.quickButtons;
+        }
+
+        function renderStudentQuickButtonsHtml(studentId) {
+            const btns = getActiveQuickButtons();
+            return btns.map((b, idx) => {
+                const isDanger = b.style === 'danger';
+                const cls = isDanger ? 'pixel-btn action-btn-small btn-deduct-exp' : `pixel-btn action-btn-small ${b.style || 'success'}`;
+                const extraStyle = isDanger ? ' style="color:#ff8a8a; border-color:#581212"' : '';
+                const tipParts = [];
+                if (b.exp) tipParts.push(`修為 ${b.exp > 0 ? '+' : ''}${b.exp}`);
+                if (b.coins) tipParts.push(`妖丹 ${b.coins > 0 ? '+' : ''}${b.coins}`);
+                return `<button class="${cls}"${extraStyle} title="${escapeHtml(tipParts.join('、') || b.label)}" onclick="applyQuickBtnAction(${studentId}, ${idx})">${escapeHtml(b.label)}</button>`;
+            }).join('');
+        }
+
+        function applyQuickBtnAction(studentId, btnIndex) {
+            const btns = getActiveQuickButtons();
+            const b = btns[btnIndex];
+            if (!b) return;
+            const expDelta = Math.trunc(Number(b.exp) || 0);
+            const coinDelta = Math.trunc(Number(b.coins) || 0);
+            if (expDelta !== 0 && coinDelta !== 0) {
+                const s = getStudentById(studentId);
+                if (!s) return;
+                pushUndoSnapshot(`${s.name} ${b.label}`);
+                updateExpById(studentId, expDelta, b.label, false, true);
+                let finalCoins = coinDelta;
+                if (finalCoins > 0 && s.activeBuffs?.coin2x) {
+                    finalCoins *= 2;
+                    s.activeBuffs.coin2x = false;
+                }
+                s.coins = Math.max(0, (Number(s.coins) || 0) + finalCoins);
+                addStudentLog(s, finalCoins >= 0 ? 'plus' : 'minus', `${finalCoins > 0 ? '+' : ''}${finalCoins} 妖丹`, b.label);
+                markDirtyAndSave(false);
+                updateSingleCard(studentId);
+                showFloatTextById(`${expDelta > 0 ? '+' : ''}${expDelta}修 / ${finalCoins > 0 ? '+' : ''}${finalCoins}丹`, studentId, '#ffd700');
+            } else if (expDelta !== 0) {
+                updateExpById(studentId, expDelta, b.label);
+            } else if (coinDelta !== 0) {
+                updateCoinsById(studentId, coinDelta, b.label);
+            }
+        }
+
+        let quickBtnDraft = [];
+
+        function openQuickBtnModal() {
+            if (!isTeacherMode) { showNotify('僅師尊模式可自訂加扣分快捷鈕！'); return; }
+            playSfx(sfxClick, 'click');
+            quickBtnDraft = getActiveQuickButtons().map(b => Object.assign({}, b));
+            renderQuickBtnEditor();
+            document.getElementById('quickbtn-modal').style.display = 'flex';
+        }
+
+        function closeQuickBtnModal() {
+            document.getElementById('quickbtn-modal').style.display = 'none';
+        }
+
+        function renderQuickBtnEditor() {
+            const list = document.getElementById('quickbtn-editor-list');
+            if (!list) return;
+            list.innerHTML = '';
+            quickBtnDraft.forEach((b, idx) => {
+                const row = document.createElement('div');
+                row.className = 'quickbtn-row';
+                row.innerHTML = `
+                    <input type="text" value="${escapeHtml(b.label)}" maxlength="14" placeholder="按鈕名稱" onchange="quickBtnDraft[${idx}].label=this.value.trim()||'快捷鈕'">
+                    <input type="number" value="${b.exp || 0}" min="-9999" max="9999" onchange="quickBtnDraft[${idx}].exp=Math.trunc(Number(this.value)||0)">
+                    <input type="number" value="${b.coins || 0}" min="-9999" max="9999" onchange="quickBtnDraft[${idx}].coins=Math.trunc(Number(this.value)||0)">
+                    <select onchange="quickBtnDraft[${idx}].style=this.value">
+                        <option value="success" ${b.style==='success'?'selected':''}>翠綠加分</option>
+                        <option value="gold" ${b.style==='gold'?'selected':''}>鎏金妖丹</option>
+                        <option value="info" ${b.style==='info'?'selected':''}>書院青藍</option>
+                        <option value="purple" ${b.style==='purple'?'selected':''}>紫霄奇遇</option>
+                        <option value="primary" ${b.style==='primary'?'selected':''}>硃砂扣丹</option>
+                        <option value="danger" ${b.style==='danger'?'selected':''}>警戒扣分</option>
+                    </select>
+                    <button class="pixel-btn primary action-btn-small" style="min-height:auto; padding:4px 8px;" onclick="removeQuickBtnEditorRow(${idx})" ${quickBtnDraft.length <= 2 ? 'disabled' : ''}>✕</button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function addQuickBtnEditorRow() {
+            if (quickBtnDraft.length >= 8) { showNotify('最多可設定 8 顆快捷鈕！'); return; }
+            quickBtnDraft.push({ id: 'qb_' + Date.now(), label: '+20 表現', exp: 20, coins: 0, style: 'success' });
+            renderQuickBtnEditor();
+        }
+
+        function removeQuickBtnEditorRow(idx) {
+            if (quickBtnDraft.length <= 2) { showNotify('至少須保留 2 顆快捷鈕！'); return; }
+            quickBtnDraft.splice(idx, 1);
+            renderQuickBtnEditor();
+        }
+
+        function applyQuickBtnPreset(presetKey) {
+            playSfx(sfxClick, 'click');
+            if (presetKey === 'lower') {
+                quickBtnDraft = [
+                    { id: 'qb_l1', label: '+20 坐姿端正', exp: 20, coins: 10, style: 'success' },
+                    { id: 'qb_l2', label: '+30 舉手發言', exp: 30, coins: 15, style: 'info' },
+                    { id: 'qb_l3', label: '+50 朗讀宏亮', exp: 50, coins: 20, style: 'success' },
+                    { id: 'qb_l4', label: '+30 整理抽屜', exp: 30, coins: 10, style: 'gold' },
+                    { id: 'qb_l5', label: '-20 忘帶課本', exp: -20, coins: 0, style: 'danger' },
+                    { id: 'qb_l6', label: '+40 妖丹賞賜', exp: 0, coins: 40, style: 'gold' }
+                ];
+            } else if (presetKey === 'upper') {
+                quickBtnDraft = [
+                    { id: 'qb_u1', label: '+20 作業優良', exp: 20, coins: 15, style: 'success' },
+                    { id: 'qb_u2', label: '+50 朗讀宏亮', exp: 50, coins: 20, style: 'info' },
+                    { id: 'qb_u3', label: '+80 小考優異', exp: 80, coins: 40, style: 'purple' },
+                    { id: 'qb_u4', label: '+100 團隊合作', exp: 100, coins: 50, style: 'gold' },
+                    { id: 'qb_u5', label: '-20 忘帶課本', exp: -20, coins: 0, style: 'danger' },
+                    { id: 'qb_u6', label: '-30 上課分心', exp: -30, coins: -10, style: 'primary' }
+                ];
+            } else {
+                quickBtnDraft = createDefaultQuickButtons();
+            }
+            renderQuickBtnEditor();
+            showNotify('已載入年級範本，點擊「儲存並套用全班」即可生效！');
+        }
+
+        function saveQuickBtnEditor() {
+            if (!Array.isArray(quickBtnDraft) || quickBtnDraft.length < 2) {
+                showNotify('至少須設定 2 顆快捷鈕！');
+                return;
+            }
+            teachingConfig.quickButtons = quickBtnDraft.slice(0, 8).map((b, i) => ({
+                id: b.id || ('qb_' + (i + 1)),
+                label: String(b.label || '快捷鈕').trim().slice(0, 14) || '快捷鈕',
+                exp: Math.trunc(Number(b.exp) || 0),
+                coins: Math.trunc(Number(b.coins) || 0),
+                style: b.style || 'success'
+            }));
+            markDirtyAndSave(false);
+            closeQuickBtnModal();
+            renderGrid();
+            showNotify('✅ 已更新全班卡片加扣分快捷鈕！');
+        }
+
+        // ============================================================================
+        // ====== 【V9.5 新增系統 2】⚒️ 裝備淬鍊強化（+1～+5）與套裝共鳴 ==============
+        // ============================================================================
+        const FORGE_MAX_LEVEL = 5;
+        const FORGE_COSTS = [
+            { level: 1, coins: 200, stones: 0, label: '翠靈淬鍊 (+1)' },
+            { level: 2, coins: 450, stones: 1, label: '蒼玄淬鍊 (+2)' },
+            { level: 3, coins: 800, stones: 2, label: '紫霄淬鍊 (+3)' },
+            { level: 4, coins: 1300, stones: 3, label: '鎏金淬鍊 (+4)' },
+            { level: 5, coins: 2000, stones: 5, label: '九彩飛昇 (+5)' }
+        ];
+
+        const EQUIPMENT_SETS = [
+            {
+                id: 'set_four_beasts',
+                name: '🐉 四象鎮世套',
+                desc: '神兵（銳金／軒轅）＋四象神獸（青龍／白虎／朱雀／玄武）＋法寶（青銅鏡／混沌珠）＋坐騎（九尾白虎）',
+                items: ['sword_gold', 'sword_xuanyuan', 'pet_qinglong', 'pet_baihu', 'pet_zhuque', 'pet_xuanwu', 'armor_bronze', 'armor_chaos', 'mount_tiger'],
+                bonus2: { cp: 350, title: '🐉 四象初鳴' },
+                bonus4: { cp: 1000, title: '✦ 四象聖尊' }
+            },
+            {
+                id: 'set_academy_sage',
+                name: '📜 書院文聖套',
+                desc: '神兵（青木／晨曦）＋靈獸（靈玉狐／玄武幼龜）＋法寶（竹葉護符／青銅鏡）＋坐騎（疾風紙鶴）',
+                items: ['sword_wood', 'sword_light', 'pet_fox', 'pet_turtle', 'armor_bamboo', 'armor_bronze', 'mount_crane'],
+                bonus2: { cp: 220, title: '📜 書香護體' },
+                bonus4: { cp: 650, title: '✦ 書院文聖' }
+            },
+            {
+                id: 'set_sword_immortal',
+                name: '⚔️ 九天劍仙套',
+                desc: '神兵（冰晶／炎陽／紫電／軒轅）＋靈獸（小劍靈／鯤鵬／幽冥幼龍）＋法寶（八卦鏡／金剛袈裟）＋坐騎（祥雲／御劍光翼）',
+                items: ['sword_ice', 'sword_fire', 'sword_purple', 'sword_xuanyuan', 'pet_spirit', 'pet_kunpeng', 'pet_whelp', 'armor_bagua', 'armor_kasaya', 'mount_cloud', 'mount_wings'],
+                bonus2: { cp: 320, title: '⚔️ 劍心通明' },
+                bonus4: { cp: 900, title: '✦ 九天劍仙' }
+            }
+        ];
+
+        function getItemEnhanceLevel(student, itemId) {
+            if (!student?.enhances || !itemId) return 0;
+            return Math.max(0, Math.min(FORGE_MAX_LEVEL, Math.floor(Number(student.enhances[itemId]) || 0)));
+        }
+
+        function getEnhancedItemCp(student, itemId, baseCp) {
+            const base = Number(baseCp) || 0;
+            const lv = getItemEnhanceLevel(student, itemId);
+            return base + Math.round(base * 0.15 * lv);
+        }
+
+        function getStudentSetBonuses(student) {
+            if (!student?.equipped) return [];
+            const eqIds = [student.equipped.sword, student.equipped.pet, student.equipped.armor, student.equipped.mount].filter(Boolean);
+            const active = [];
+            EQUIPMENT_SETS.forEach(setDef => {
+                const count = eqIds.filter(id => setDef.items.includes(id)).length;
+                if (count >= 4) {
+                    active.push({ setId: setDef.id, setName: setDef.name, count, tier: 4, cp: setDef.bonus4.cp, title: setDef.bonus4.title });
+                } else if (count >= 2) {
+                    active.push({ setId: setDef.id, setName: setDef.name, count, tier: 2, cp: setDef.bonus2.cp, title: setDef.bonus2.title });
+                }
+            });
+            return active;
+        }
+
+        function renderInvForgePanel(s) {
+            const wrap = document.getElementById('inv-forge-container');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            const spiritStones = Number(s.shards?.shard_spiritstone) || 0;
+            const eqIds = [s.equipped?.sword, s.equipped?.pet, s.equipped?.armor, s.equipped?.mount].filter(Boolean);
+
+            // 1. 資源列＋套裝共鳴總覽
+            const header = document.createElement('div');
+            header.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:6px 10px; border-radius:8px; background:rgba(250,204,21,0.12); border:1px solid var(--border-gold); font-size:0.84rem;';
+            header.innerHTML = `<span>💰 持有妖丹：<strong>${s.coins || 0}</strong></span><span>🔮 秘境靈石：<strong>${spiritStones}</strong> 顆</span>`;
+            wrap.appendChild(header);
+
+            EQUIPMENT_SETS.forEach(setDef => {
+                const count = eqIds.filter(id => setDef.items.includes(id)).length;
+                const card = document.createElement('div');
+                card.className = `forge-set-card ${count >= 4 ? 'active-4' : (count >= 2 ? 'active-2' : '')}`;
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <strong style="color:var(--text-gold); font-size:0.9rem;">${setDef.name}</strong>
+                        <span style="font-size:0.78rem; font-weight:bold; color:${count >= 4 ? '#facc15' : (count >= 2 ? '#2dd4bf' : 'var(--text-muted)')};">已穿戴 ${count} / 4 件</span>
+                    </div>
+                    <div style="font-size:0.74rem; color:var(--text-muted);">${setDef.desc}</div>
+                    <div style="font-size:0.78rem; display:flex; gap:10px; flex-wrap:wrap; margin-top:2px;">
+                        <span style="color:${count >= 2 ? '#22c55e' : 'var(--text-muted)'}; font-weight:${count >= 2 ? 'bold' : 'normal'};">【2件】${setDef.bonus2.title} (CP +${setDef.bonus2.cp})</span>
+                        <span style="color:${count >= 4 ? '#f59e0b' : 'var(--text-muted)'}; font-weight:${count >= 4 ? 'bold' : 'normal'};">【4件】${setDef.bonus4.title} (CP +${setDef.bonus4.cp})</span>
+                    </div>
+                `;
+                wrap.appendChild(card);
+            });
+
+            // 2. 擁有之可淬鍊裝備列表
+            const gearItems = (s.inventory || [])
+                .map(id => ({ id, data: getItemData(id) }))
+                .filter(x => x.data && isEquippableType(x.data.type));
+
+            if (gearItems.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.cssText = 'text-align:center; padding:16px; color:var(--text-muted); font-size:0.86rem;';
+                empty.innerText = '目前行囊尚無可淬鍊的神兵、靈獸、法寶或坐騎，請先前往萬寶閣購置！';
+                wrap.appendChild(empty);
+                return;
+            }
+
+            gearItems.forEach(({ id, data }) => {
+                const lv = getItemEnhanceLevel(s, id);
+                const curCp = getEnhancedItemCp(s, id, data.cp || 200);
+                const nextCfg = FORGE_COSTS[lv] || null;
+                const nextCp = nextCfg ? (Number(data.cp) || 200) + Math.round((Number(data.cp) || 200) * 0.15 * nextCfg.level) : curCp;
+                const canAfford = nextCfg && (Number(s.coins) || 0) >= nextCfg.coins && spiritStones >= nextCfg.stones;
+                const isEq = isItemEquippedOn(s, id);
+
+                const row = document.createElement('div');
+                row.className = `forge-item-row ${lv > 0 ? 'enh-lv-' + lv : ''}`;
+                row.innerHTML = `
+                    <img src="${data.icon || data.src}" alt="${escapeHtml(data.name)}">
+                    <div style="flex:1; min-width:0;">
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <strong style="font-size:0.9rem;">${escapeHtml(data.name)}</strong>
+                            ${lv > 0 ? `<span class="enh-pill-${lv}" style="font-size:0.72rem; font-weight:900; padding:1px 6px; border-radius:6px; color:#fff;">+${lv}</span>` : '<span style="font-size:0.74rem; color:var(--text-muted);">+0</span>'}
+                            ${isEq ? '<span style="font-size:0.72rem; color:#22c55e; font-weight:bold;">(穿戴中)</span>' : ''}
+                        </div>
+                        <div style="font-size:0.78rem; color:var(--text-brown); margin-top:2px;">
+                            戰力：<strong>+${curCp}</strong>${nextCfg ? ` → <strong style="color:#22c55e;">+${nextCp}</strong>` : ' <strong style="color:#f59e0b;">(已達巔峰 +5!)</strong>'}
+                        </div>
+                        ${nextCfg ? `<div style="font-size:0.74rem; color:var(--text-muted);">消耗：💰${nextCfg.coins} 妖丹${nextCfg.stones > 0 ? ` ＋ 🔮${nextCfg.stones} 秘境靈石` : ''}</div>` : ''}
+                    </div>
+                    <button class="pixel-btn ${nextCfg ? (canAfford ? 'gold' : '') : 'success'} action-btn-small" style="min-height:auto; padding:6px 10px; flex-shrink:0;" ${!nextCfg || !canAfford ? 'disabled' : ''} onclick="forgeEnhanceItem(${s.id}, '${escapeHtml(id)}')">
+                        ${nextCfg ? `⚒️ 淬鍊 +${nextCfg.level}` : '✨ 已滿星'}
+                    </button>
+                `;
+                wrap.appendChild(row);
+            });
+        }
+
+        function forgeEnhanceItem(studentId, itemId) {
+            const s = getStudentById(studentId);
+            const item = getItemData(itemId);
+            if (!s || !item || !isEquippableType(item.type)) return;
+            const lv = getItemEnhanceLevel(s, itemId);
+            if (lv >= FORGE_MAX_LEVEL) { showNotify('此裝備已淬鍊至巔峰 +5！'); return; }
+            const cost = FORGE_COSTS[lv];
+            const stones = Number(s.shards?.shard_spiritstone) || 0;
+            if ((Number(s.coins) || 0) < cost.coins) { showNotify(`妖丹不足！淬鍊 +${cost.level} 需要 ${cost.coins} 妖丹。`); return; }
+            if (stones < cost.stones) { showNotify(`秘境靈石不足！淬鍊 +${cost.level} 需要 ${cost.stones} 顆秘境靈石。`); return; }
+
+            pushUndoSnapshot(`${s.name} 淬鍊【${item.name}】+${cost.level}`);
+            s.coins = Math.max(0, (Number(s.coins) || 0) - cost.coins);
+            if (cost.stones > 0) {
+                if (!s.shards) s.shards = { shard_qinglong: 0, shard_baihu: 0, shard_zhuque: 0, shard_xuanwu: 0, shard_xuanyuan: 0, shard_spiritstone: 0 };
+                s.shards.shard_spiritstone = Math.max(0, stones - cost.stones);
+            }
+            if (!s.enhances) s.enhances = {};
+            s.enhances[itemId] = cost.level;
+            const newCp = getEnhancedItemCp(s, itemId, item.cp || 200);
+
+            addStudentLog(s, 'plus', `淬鍊 +${cost.level}`, `【${item.name}】升星至 +${cost.level}（戰力 +${newCp}，消耗 ${cost.coins} 妖丹${cost.stones > 0 ? `、${cost.stones} 靈石` : ''}）`);
+            playSfx(sfxLevelUp, 'levelup');
+            fxForgeSmelt(document.getElementById('inv-forge-container'));
+            if (cost.level === FORGE_MAX_LEVEL) fxFireworksCelebration();
+            markDirtyAndSave(false);
+            updateSingleCard(studentId);
+            openInventory(studentId, true);
+            showNotify(`⚒️ 鍛造成功！【${item.name}】淬鍊至 +${cost.level}（戰力 +${newCp}）！`);
+        }
+
+        // ============================================================================
+        // ====== 【V9.5 新增系統 3】🧘 課堂靜心打坐計時器（專注／噪音分貝監測） ======
+        // ============================================================================
+        const medState = {
+            totalSec: 600,
+            remainSec: 600,
+            running: false,
+            timerId: null,
+            stability: 100,
+            disturbances: 0,
+            loudStreakMs: 0,
+            micActive: false,
+            micStream: null,
+            micCtx: null,
+            micAnalyser: null,
+            micRaf: null,
+            lastSampleTime: 0
+        };
+
+        function openMeditationModal() {
+            playSfx(sfxClick, 'click');
+            updateMedTimerUI();
+            updateMedThresholdUI();
+            document.getElementById('meditation-modal').style.display = 'flex';
+        }
+
+        function closeMeditationModal() {
+            stopMeditationTimerOnly();
+            stopMedMicMonitor();
+            const chk = document.getElementById('med-mic-toggle');
+            if (chk) chk.checked = false;
+            document.getElementById('meditation-modal').style.display = 'none';
+        }
+
+        function setMedMinutes(mins) {
+            if (medState.running) { showNotify('閉關進行中，請先暫停或重置後再調整時間。'); return; }
+            const m = Math.max(1, Math.min(90, parseInt(mins) || 10));
+            const inp = document.getElementById('med-minutes-input');
+            if (inp) inp.value = m;
+            medState.totalSec = m * 60;
+            medState.remainSec = m * 60;
+            medState.stability = 100;
+            medState.disturbances = 0;
+            updateMedTimerUI();
+        }
+
+        function syncMedMinutesInput() {
+            const inp = document.getElementById('med-minutes-input');
+            setMedMinutes(inp ? inp.value : 10);
+        }
+
+        function updateMedThresholdUI() {
+            const slider = document.getElementById('med-db-threshold');
+            const valEl = document.getElementById('med-db-thresh-val');
+            const lineEl = document.getElementById('med-db-thresh-line');
+            if (!slider) return;
+            const v = Number(slider.value) || 62;
+            if (valEl) valEl.innerText = `${v} dB`;
+            if (lineEl) lineEl.style.left = `${Math.min(98, Math.max(2, v))}%`;
+        }
+
+        function updateMedTimerUI() {
+            const mm = String(Math.floor(medState.remainSec / 60)).padStart(2, '0');
+            const ss = String(medState.remainSec % 60).padStart(2, '0');
+            const disp = document.getElementById('med-timer-display');
+            if (disp) disp.innerText = `${mm}:${ss}`;
+            const pct = medState.totalSec > 0 ? Math.min(100, Math.max(0, ((medState.totalSec - medState.remainSec) / medState.totalSec) * 100)) : 0;
+            const fill = document.getElementById('med-progress-fill');
+            if (fill) fill.style.width = `${pct}%`;
+            const stabEl = document.getElementById('med-stability-text');
+            if (stabEl) stabEl.innerText = `${Math.round(medState.stability)}%`;
+            const distEl = document.getElementById('med-disturb-count');
+            if (distEl) distEl.innerText = String(medState.disturbances);
+            const orb = document.getElementById('med-orb');
+            if (orb) orb.classList.toggle('running', medState.running);
+            const startBtn = document.getElementById('med-start-btn');
+            if (startBtn) startBtn.innerText = medState.running ? '⏸️ 暫停閉關' : (medState.remainSec < medState.totalSec ? '🧘 繼續閉關' : '🧘 開始閉關');
+            const earlyBtn = document.getElementById('med-finish-now-btn');
+            if (earlyBtn) earlyBtn.style.display = (medState.remainSec < medState.totalSec) ? 'inline-block' : 'none';
+        }
+
+        function startOrPauseMeditation() {
+            playSfx(sfxClick, 'click');
+            if (medState.running) {
+                stopMeditationTimerOnly();
+                const st = document.getElementById('med-status-text');
+                if (st) st.innerText = '⏸️ 閉關已暫停，可隨時點擊「繼續閉關」。';
+                updateMedTimerUI();
+                return;
+            }
+            if (medState.remainSec <= 0) {
+                medState.remainSec = medState.totalSec;
+                medState.stability = 100;
+                medState.disturbances = 0;
+            }
+            medState.running = true;
+            const st = document.getElementById('med-status-text');
+            if (st) st.innerText = '✨ 靈氣穩定聚集中……請全班保持靜心專注！';
+            dismissMeditationAlert();
+            updateMedTimerUI();
+            medState.timerId = setInterval(() => {
+                if (!medState.running) return;
+                medState.remainSec = Math.max(0, medState.remainSec - 1);
+                if (medState.stability < 100) medState.stability = Math.min(100, medState.stability + 0.5);
+                updateMedTimerUI();
+                if (medState.remainSec <= 0) {
+                    completeMeditationSession();
+                }
+            }, 1000);
+        }
+
+        function stopMeditationTimerOnly() {
+            medState.running = false;
+            if (medState.timerId) {
+                clearInterval(medState.timerId);
+                medState.timerId = null;
+            }
+        }
+
+        function resetMeditationTimer() {
+            stopMeditationTimerOnly();
+            dismissMeditationAlert();
+            const inp = document.getElementById('med-minutes-input');
+            const m = Math.max(1, Math.min(90, parseInt(inp?.value) || 10));
+            medState.totalSec = m * 60;
+            medState.remainSec = m * 60;
+            medState.stability = 100;
+            medState.disturbances = 0;
+            medState.loudStreakMs = 0;
+            const st = document.getElementById('med-status-text');
+            if (st) st.innerText = '準備入定：設定時間後點擊「開始閉關」，全班保持安靜即可聚集靈氣！';
+            updateMedTimerUI();
+        }
+
+        function completeMeditationEarly() {
+            if (!medState.running && medState.remainSec === medState.totalSec) return;
+            completeMeditationSession(true);
+        }
+
+        function completeMeditationSession(isEarly = false) {
+            stopMeditationTimerOnly();
+            const present = getPresentStudents();
+            const baseExp = Math.max(0, parseInt(document.getElementById('med-reward-exp')?.value) || 50);
+            const baseCoins = Math.max(0, parseInt(document.getElementById('med-reward-coins')?.value) || 30);
+            const perfectBonus = (!isEarly && medState.disturbances === 0) ? 1.2 : Math.max(0.5, medState.stability / 100);
+            const finalExp = Math.round(baseExp * perfectBonus);
+            const finalCoins = Math.round(baseCoins * perfectBonus);
+
+            if (present.length > 0 && (finalExp > 0 || finalCoins > 0)) {
+                pushUndoSnapshot(`全班閉關圓滿 (+${finalExp}修/+${finalCoins}丹)`);
+                present.forEach(s => {
+                    if (finalExp > 0) s.exp = (Number(s.exp) || 0) + finalExp;
+                    if (finalCoins > 0) s.coins = (Number(s.coins) || 0) + finalCoins;
+                    addStudentLog(s, 'plus', `+${finalExp}修 / +${finalCoins}丹`, `🧘 閉關靜心圓滿${(!isEarly && medState.disturbances === 0) ? '（完美入定×1.2）' : ''}`);
+                });
+                markDirtyAndSave(false);
+                renderSectVein();
+                renderGrid();
+            }
+            playSfx(sfxLevelUp, 'levelup');
+            fxFireworksCelebration();
+            const st = document.getElementById('med-status-text');
+            if (st) st.innerText = `🎉 閉關出關圓滿！全班在席 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}！`;
+            showNotify(`🧘 閉關圓滿！全班 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}！`);
+            updateMedTimerUI();
+        }
+
+        async function onMedMicToggleChange() {
+            const chk = document.getElementById('med-mic-toggle');
+            if (chk && chk.checked) {
+                await startMedMicMonitor();
+            } else {
+                stopMedMicMonitor();
+            }
+        }
+
+        async function startMedMicMonitor() {
+            const readout = document.getElementById('med-db-readout');
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (readout) readout.innerText = '此瀏覽器不支援麥克風';
+                const chk = document.getElementById('med-mic-toggle');
+                if (chk) chk.checked = false;
+                showNotify('此瀏覽器或環境不支援麥克風監測，仍可使用純靜心倒數模式！');
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const src = ctx.createMediaStreamSource(stream);
+                const analyser = ctx.createAnalyser();
+                analyser.fftSize = 512;
+                src.connect(analyser);
+
+                medState.micStream = stream;
+                medState.micCtx = ctx;
+                medState.micAnalyser = analyser;
+                medState.micActive = true;
+                medState.lastSampleTime = performance.now();
+                if (readout) readout.innerText = '監測中...';
+                pollMedMicLevel();
+            } catch (err) {
+                const chk = document.getElementById('med-mic-toggle');
+                if (chk) chk.checked = false;
+                if (readout) readout.innerText = '麥克風未授權';
+                showNotify('無法存取麥克風（已切換為純靜心倒數模式）。');
+            }
+        }
+
+        function stopMedMicMonitor() {
+            medState.micActive = false;
+            if (medState.micRaf) { cancelAnimationFrame(medState.micRaf); medState.micRaf = null; }
+            if (medState.micStream) {
+                medState.micStream.getTracks().forEach(t => t.stop());
+                medState.micStream = null;
+            }
+            if (medState.micCtx) {
+                try { medState.micCtx.close(); } catch (e) { }
+                medState.micCtx = null;
+            }
+            medState.micAnalyser = null;
+            medState.loudStreakMs = 0;
+            const readout = document.getElementById('med-db-readout');
+            const fill = document.getElementById('med-db-fill');
+            if (readout) readout.innerText = '未啟用';
+            if (fill) fill.style.width = '0%';
+        }
+
+        function pollMedMicLevel() {
+            if (!medState.micActive || !medState.micAnalyser) return;
+            const buf = new Uint8Array(medState.micAnalyser.fftSize);
+            medState.micAnalyser.getByteTimeDomainData(buf);
+            let sumSq = 0;
+            for (let i = 0; i < buf.length; i++) {
+                const norm = (buf[i] - 128) / 128;
+                sumSq += norm * norm;
+            }
+            const rms = Math.sqrt(sumSq / buf.length);
+            const db = Math.min(100, Math.max(0, Math.round(rms * 240)));
+            const threshold = Number(document.getElementById('med-db-threshold')?.value) || 62;
+
+            const readout = document.getElementById('med-db-readout');
+            const fill = document.getElementById('med-db-fill');
+            if (readout) {
+                readout.innerText = `${db} dB`;
+                readout.style.color = db >= threshold ? '#ef4444' : '#4ade80';
+            }
+            if (fill) fill.style.width = `${db}%`;
+
+            const now = performance.now();
+            const dt = Math.min(200, now - (medState.lastSampleTime || now));
+            medState.lastSampleTime = now;
+
+            if (medState.running && db >= threshold) {
+                medState.loudStreakMs += dt;
+                if (medState.loudStreakMs >= 1400) {
+                    medState.loudStreakMs = 0;
+                    triggerMeditationDisturbance();
+                }
+            } else {
+                medState.loudStreakMs = Math.max(0, medState.loudStreakMs - dt * 1.5);
+            }
+            medState.micRaf = requestAnimationFrame(pollMedMicLevel);
+        }
+
+        function triggerMeditationDisturbance() {
+            medState.disturbances += 1;
+            medState.stability = Math.max(20, medState.stability - 15);
+            playSfx(sfxAttack, 'alarm');
+            const stage = document.getElementById('med-stage');
+            const alertBox = document.getElementById('med-monster-alert');
+            const st = document.getElementById('med-status-text');
+            if (stage) {
+                stage.classList.remove('disturbed');
+                void stage.offsetWidth;
+                stage.classList.add('disturbed');
+            }
+            if (alertBox) alertBox.style.display = 'block';
+            if (st) st.innerText = '⚠️ 靈氣紊亂！教室音量超過門檻，請立即靜心！';
+            updateMedTimerUI();
+        }
+
+        function dismissMeditationAlert() {
+            const stage = document.getElementById('med-stage');
+            const alertBox = document.getElementById('med-monster-alert');
+            if (stage) stage.classList.remove('disturbed');
+            if (alertBox) alertBox.style.display = 'none';
+        }
+
+        function triggerMeditationMonsterBattle() {
+            closeMeditationModal();
+            openBattleModal();
+            showNotify('👹 噪音引來妖獸驚擾閉關！請抽派弟子迎戰驅逐！');
+        }
     </script>
 </body>
 
