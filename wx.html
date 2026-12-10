@@ -6856,7 +6856,8 @@
                     reincarnationCount: 0,
                     bestLevel: 1,
                     activeBuffs: { exp2x: false, coin2x: false, shield: false },
-                    shards: { shard_qinglong: 0, shard_baihu: 0, shard_zhuque: 0, shard_xuanwu: 0, shard_xuanyuan: 0, shard_spiritstone: 0 }
+                    shards: { shard_qinglong: 0, shard_baihu: 0, shard_zhuque: 0, shard_xuanwu: 0, shard_xuanyuan: 0, shard_spiritstone: 0 },
+                    enhances: {}
                 }, s || {});
 
                 let numId = Number(merged.id);
@@ -6892,6 +6893,12 @@
                 const rawSh = (merged.shards && typeof merged.shards === 'object') ? merged.shards : {};
                 merged.shards = {};
                 Object.keys(SHARDS).forEach(sk => { merged.shards[sk] = Math.max(0, Math.floor(Number(rawSh[sk]) || 0)); });
+                const rawEnh = (merged.enhances && typeof merged.enhances === 'object' && !Array.isArray(merged.enhances)) ? merged.enhances : {};
+                merged.enhances = {};
+                Object.keys(rawEnh).forEach(ek => {
+                    const lv = Math.max(0, Math.min(5, Math.floor(Number(rawEnh[ek]) || 0)));
+                    if (lv > 0) merged.enhances[ek] = lv;
+                });
                 return merged;
             });
         }
@@ -7041,10 +7048,10 @@
             };
         }
 
-        function updateExpById(studentId, amount, reason = null, silentClick = false, skipUndo = false) {
+        function updateExpById(studentId, amount, reason = null, silentClick = false, skipUndo = false, skipFloat = false) {
             if (!silentClick) playSfx(sfxClick, 'click');
             const s = getStudentById(studentId);
-            if (!s) return;
+            if (!s) return { delta: 0, usedExp2x: false };
             let delta = Math.trunc(Number(amount) || 0);
             if (!skipUndo) pushUndoSnapshot(`${s.name} ${delta >= 0 ? '+' : ''}${delta} 修為`);
             let usedExp2x = false;
@@ -7085,7 +7092,10 @@
             markDirtyAndSave(false);
             renderSectVein();
             updateSingleCard(studentId);
-            showFloatTextById(usedExp2x ? `💊悟道×2! +${delta} Exp` : (delta > 0 ? `+${delta} Exp` : `${delta} Exp`), studentId, usedExp2x ? '#22d3ee' : (delta >= 0 ? '#ffd700' : '#ff6b6b'));
+            if (!skipFloat) {
+                showFloatTextById(usedExp2x ? `💊悟道×2! +${delta} Exp` : (delta > 0 ? `+${delta} Exp` : `${delta} Exp`), studentId, usedExp2x ? '#22d3ee' : (delta >= 0 ? '#ffd700' : '#ff6b6b'));
+            }
+            return { delta, usedExp2x };
         }
 
         function updateCoinsById(studentId, amount, reason = null) {
@@ -7619,10 +7629,17 @@
             return s.equipped.pet === itemId || s.equipped.sword === itemId || s.equipped.armor === itemId || s.equipped.mount === itemId;
         }
 
-        function getSmeltRefund(itemData) {
+        function getSmeltRefund(itemData, student = null, itemId = null) {
             if (!itemData || !isEquippableType(itemData.type)) return 0;
             const basePrice = Number(itemData.price) || (Number(itemData.cp) || 200);
-            return Math.max(50, Math.round(basePrice * 0.5));
+            let totalSpent = basePrice;
+            if (student && itemId) {
+                const lv = getItemEnhanceLevel(student, itemId);
+                for (let i = 0; i < lv && i < FORGE_COSTS.length; i++) {
+                    totalSpent += FORGE_COSTS[i].coins;
+                }
+            }
+            return Math.max(50, Math.round(totalSpent * 0.5));
         }
 
         function setInvMode(mode) {
@@ -7647,27 +7664,33 @@
             if (!bar) return;
             if (!itemData) {
                 if (invMode === 'smelt') {
-                    bar.innerHTML = '🔥 熔煉模式：點擊橘虛框「未穿戴」的舊神兵、靈獸、法寶或坐騎，可回收原價 50% 妖丹！';
+                    bar.innerHTML = '🔥 熔煉模式：點擊橘虛框「未穿戴」的舊神兵、靈獸、法寶或坐騎，可回收原價與強化費用的 50% 妖丹！';
                 } else if (invMode === 'craft') {
                     bar.innerHTML = '⚒️ 碎片合成：集滿 5 片對應神獸碎片或秘境靈石，點擊「合成」即可免費鍛造頂級神兵、神獸或秘境盲盒！';
+                } else if (invMode === 'forge') {
+                    bar.innerHTML = '⚒️ 淬鍊／套裝：消耗妖丹與秘境靈石將裝備升星至 +5（最高 +75% 戰力），並可檢視三大套裝 2／4 件共鳴進度！';
                 } else {
                     bar.innerHTML = '游標移至物品上方可檢視詳細戰力與說明，點擊即可穿戴、啟動丹藥或申請核銷。';
                 }
                 return;
             }
+            const s = getStudentById(studentId);
             const isConsumable = itemData.type === 'consumable';
             const isStrategy = itemData.type === 'strategy';
-            const refund = getSmeltRefund(itemData);
+            const enhLv = isEquippableType(itemData.type) ? getItemEnhanceLevel(s, itemId) : 0;
+            const effCp = itemData.cp ? (enhLv > 0 ? getEnhancedItemCp(s, itemId, itemData.cp) : itemData.cp) : 0;
+            const refund = getSmeltRefund(itemData, s, itemId);
             const statusTag = isConsumable
                 ? '<span style="color:#ea580c; font-weight:bold;">【特權卡 · 點擊核銷】</span>'
                 : isStrategy
                     ? (itemData.inBattleOnly ? '<span style="color:#0284c7; font-weight:bold;">【戰鬥秘令 · 歷練/團戰使用】</span>' : '<span style="color:#0891b2; font-weight:bold;">【策略丹藥 · 點擊立即啟動】</span>')
                     : (isEquipped ? '<span style="color:#2f855a; font-weight:bold;">【已穿戴 · 點擊卸下】</span>' : '<span style="color:#2b6cb0; font-weight:bold;">【未穿戴 · 點擊裝備】</span>');
-            const cpHtml = itemData.cp ? ` <span class="cp-bonus">戰力 +${itemData.cp}</span>` : '';
+            const enhTag = enhLv > 0 ? ` <span class="enh-pill-${enhLv}" style="font-size:0.74rem; font-weight:900; padding:1px 6px; border-radius:6px; color:#fff;">+${enhLv}</span>` : '';
+            const cpHtml = effCp ? ` <span class="cp-bonus">戰力 +${effCp}${enhLv > 0 ? `（基礎 ${itemData.cp}）` : ''}</span>` : '';
             const smeltBtnHtml = (isEquippableType(itemData.type) && !isEquipped && refund > 0)
                 ? ` <button class="pixel-btn primary action-btn-small" style="min-height:auto; padding:2px 8px; margin-left:6px; font-size:0.76rem;" onclick="event.stopPropagation(); requestSmeltItem(${studentId}, '${escapeHtml(itemId)}')">🔥 熔煉 +${refund}</button>`
                 : '';
-            bar.innerHTML = `<div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;"><strong>${escapeHtml(itemData.name)}</strong>${cpHtml} ${statusTag}${smeltBtnHtml}</div>
+            bar.innerHTML = `<div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;"><strong>${escapeHtml(itemData.name)}</strong>${enhTag}${cpHtml} ${statusTag}${smeltBtnHtml}</div>
                          <div style="font-size:0.82rem; color:var(--text-brown); margin-top:2px;">${escapeHtml(itemData.desc || '')}</div>`;
         }
 
@@ -7683,7 +7706,9 @@
             ];
             strip.innerHTML = slots.map(sl => {
                 const d = sl.id ? getItemData(sl.id) : null;
-                return `<div class="inv-slot-pill ${d ? 'filled' : ''}" title="${sl.label}：${d ? escapeHtml(d.name) : '未裝備'}">${sl.icon} ${d ? escapeHtml(d.name) : `${sl.label}空`}</div>`;
+                const enh = d ? getItemEnhanceLevel(s, sl.id) : 0;
+                const nameWithEnh = d ? `${escapeHtml(d.name)}${enh > 0 ? ` +${enh}` : ''}` : `${sl.label}空`;
+                return `<div class="inv-slot-pill ${d ? 'filled' : ''}" title="${sl.label}：${d ? nameWithEnh : '未裝備'}">${sl.icon} ${nameWithEnh}</div>`;
             }).join('');
         }
 
@@ -7872,7 +7897,7 @@
                     const isEquipped = isItemEquippedOn(s, itemId);
                     const isConsumable = itemData.type === 'consumable';
                     const isStrategy = itemData.type === 'strategy';
-                    const refund = getSmeltRefund(itemData);
+                    const refund = getSmeltRefund(itemData, s, itemId);
                     const canSmelt = invMode === 'smelt' && isEquippableType(itemData.type) && !isEquipped && refund > 0;
                     const fallback = itemData.type === 'pet' ? FALLBACK_ICONS.pet : itemData.type === 'sword' ? FALLBACK_ICONS.sword : FALLBACK_ICONS.ticket;
                     const enhLv = isEquippableType(itemData.type) ? getItemEnhanceLevel(s, itemId) : 0;
@@ -7948,10 +7973,12 @@
             const itemData = getItemData(itemId);
             if (!s || !itemData || !isEquippableType(itemData.type)) return;
             if (isItemEquippedOn(s, itemId)) { showNotify("請先卸下裝備再進行熔煉！"); return; }
-            const refund = getSmeltRefund(itemData);
+            const enhLv = getItemEnhanceLevel(s, itemId);
+            const refund = getSmeltRefund(itemData, s, itemId);
+            const enhWarn = enhLv > 0 ? `\n⚠️ 注意：此裝備目前已淬鍊至 +${enhLv}，熔煉後星等將歸零（已併計 50% 淬鍊妖丹折返，靈石不退還）。` : '';
             showCustomModal({
                 title: "🔥 宗門煉丹爐・舊裝備熔煉",
-                msg: `確定要將【${s.name}】行囊中的【${itemData.name}】投入熔煉嗎？\n\n熔煉後裝備將消失，並立即退還原價 50%：\n💰 +${refund} 妖丹！`,
+                msg: `確定要將【${s.name}】行囊中的【${itemData.name}${enhLv > 0 ? ' +' + enhLv : ''}】投入熔煉嗎？${enhWarn}\n\n熔煉後裝備將消失，並立即退還：\n💰 +${refund} 妖丹！`,
                 showCancel: true,
                 confirmText: `🔥 確認熔煉 (+${refund})`,
                 onConfirm: () => {
@@ -7960,8 +7987,11 @@
                     if (isItemEquippedOn(s, itemId)) { showNotify("裝備正穿戴中，請先卸下再熔煉。"); return; }
                     pushUndoSnapshot(`${s.name} 熔煉【${itemData.name}】(+${refund}妖丹)`);
                     s.inventory.splice(idx, 1);
+                    if (s.enhances && Object.prototype.hasOwnProperty.call(s.enhances, itemId)) {
+                        delete s.enhances[itemId];
+                    }
                     s.coins = (Number(s.coins) || 0) + refund;
-                    addStudentLog(s, 'shop', `+${refund} 妖丹`, `熔煉回收【${itemData.name}】`);
+                    addStudentLog(s, 'shop', `+${refund} 妖丹`, `熔煉回收【${itemData.name}${enhLv > 0 ? ' +' + enhLv : ''}】`);
                     playSfx(sfxGetItem, 'levelup');
                     fxForgeSmelt(originEl || document.getElementById('inv-container'));
                     markDirtyAndSave(false);
@@ -8439,7 +8469,7 @@
             }, 1000);
         }
 
-        function openBattleModal() {
+        function openBattleModal(forceMonster = false) {
             if (students.length === 0) { showNotify("宗門無人，無法歷練！"); return; }
             if (getPresentStudents().length === 0) { showNotify("目前所有弟子皆為請假狀態，無法歷練！"); return; }
             clearAllBattleTimers();
@@ -8449,7 +8479,7 @@
             document.getElementById('battle-monster-img').classList.remove('shake-effect', 'damage-flash');
             document.getElementById('battle-student-img').classList.remove('shake-effect', 'damage-flash');
             const modal = document.getElementById('battle-modal');
-            if (Math.random() < 0.2) { isTreasureEncounter = true; setupTreasureEncounter(); } else { isTreasureEncounter = false; setupMonsterEncounter(); }
+            if (!forceMonster && Math.random() < 0.2) { isTreasureEncounter = true; setupTreasureEncounter(); } else { isTreasureEncounter = false; setupMonsterEncounter(); }
             document.getElementById('fighter-student').style.opacity = '0';
             document.getElementById('battle-question-box').style.display = 'none';
             document.getElementById('battle-controls-start').style.display = 'flex';
@@ -8479,6 +8509,7 @@
 
         function closeBattleModal() {
             clearAllBattleTimers();
+            currentBattleStudentId = null;
             document.getElementById('battle-monster-img').classList.remove('shake-effect', 'damage-flash');
             document.getElementById('battle-student-img').classList.remove('shake-effect', 'damage-flash');
             playSfx(sfxClick, 'click'); playBGM('main');
@@ -8785,7 +8816,16 @@
                         }
                     }
                     teachingConfig.pickedStudentIds = teachingConfig.pickedStudentIds.filter(id => students.some(s => s.id === id));
+                    closeMeditationModal();
+                    clearAllBattleTimers();
+                    clearBossTimers();
+                    const bmEl = document.getElementById('battle-modal');
+                    if (bmEl) bmEl.style.display = 'none';
+                    const bossEl = document.getElementById('boss-modal');
+                    if (bossEl) bossEl.style.display = 'none';
                     currentInvStudentId = null;
+                    currentBattleStudentId = null;
+                    bossCurrentChallengerId = null;
                     seatingSelection = null;
                     applyThemeUI();
                     applyViewModeUI();
@@ -8813,8 +8853,16 @@
                     localStorage.removeItem('wuxia_teaching_config');
                     students = [];
                     teachingConfig = createDefaultConfig(true);
+                    closeMeditationModal();
+                    clearAllBattleTimers();
+                    clearBossTimers();
+                    const bmEl = document.getElementById('battle-modal');
+                    if (bmEl) bmEl.style.display = 'none';
+                    const bossEl = document.getElementById('boss-modal');
+                    if (bossEl) bossEl.style.display = 'none';
                     currentInvStudentId = null;
                     currentBattleStudentId = null;
+                    bossCurrentChallengerId = null;
                     seatingSelection = null;
                     seatingArrangeMode = false;
                     isDirty = false;
@@ -9167,7 +9215,14 @@
                 const targetGroup = activeGroups[br.turnGroupIndex % activeGroups.length];
                 const groupMembers = present.filter(s => (s.group || '未分組') === targetGroup);
                 const unusedInGroup = groupMembers.filter(s => !br.usedStudentIds.includes(s.id));
-                pool = unusedInGroup.length > 0 ? unusedInGroup : groupMembers;
+                if (unusedInGroup.length > 0) {
+                    pool = unusedInGroup;
+                } else {
+                    const grpIds = new Set(groupMembers.map(m => m.id));
+                    br.usedStudentIds = br.usedStudentIds.filter(uid => !grpIds.has(uid));
+                    pool = groupMembers;
+                    if (groupMembers.length > 0) showNotify(`✨ 【${targetGroup}】全員已完成一輪出戰，開啟新一輪接力！`);
+                }
             } else {
                 const unused = present.filter(s => !br.usedStudentIds.includes(s.id));
                 if (unused.length > 0) {
@@ -9874,8 +9929,9 @@
             if (students.length === 0) { showNotify("目前名冊中沒有弟子可結算！"); return; }
             playSfx(sfxClick, 'click');
             const now = new Date();
-            const rocYear = now.getFullYear() - 1911;
-            const term = now.getMonth() >= 7 ? '第1學期' : '第2學期';
+            const m = now.getMonth();
+            const rocYear = (m >= 7) ? (now.getFullYear() - 1911) : (now.getFullYear() - 1912);
+            const term = (m >= 7 || m === 0) ? '第1學期' : '第2學期';
             document.getElementById('semester-name-input').value = `${rocYear}學年度 ${term}`;
 
             const sorted = [...students].sort((a, b) => calculateCP(b) - calculateCP(a)).slice(0, 3);
@@ -9935,7 +9991,9 @@
                         if (!keepGear) {
                             s.inventory = [];
                             s.equipped = {};
-                            s.shards = { shard_qinglong: 0, shard_zhuque: 0, shard_xuanyuan: 0, shard_spiritstone: 0 };
+                            s.enhances = {};
+                            s.shards = {};
+                            Object.keys(SHARDS).forEach(sk => { s.shards[sk] = 0; });
                         }
                         s.logs = [];
                         addStudentLog(s, 'plus', `第 ${s.reincarnationCount} 世轉生`, `完成【${semName}】結算（前世 Lv.${curLv}）`);
@@ -10453,11 +10511,16 @@
                             cell.ondragstart = (e) => onSeatDragStart(e, key);
                         }
 
+                        const seatQBtns = getActiveQuickButtons().slice(0, 3).map((qb, qIdx) => {
+                            const miniCls = (qb.style === 'danger' || qb.style === 'primary' || (qb.exp < 0 && qb.coins <= 0))
+                                ? 'minus'
+                                : (qb.style === 'gold' || (qb.coins > 0 && qb.exp === 0) ? 'coin' : 'plus');
+                            const shortLbl = qb.label.length > 5 ? qb.label.slice(0, 5) : qb.label;
+                            return `<button class="seat-mini-btn ${miniCls}" title="${escapeHtml(qb.label)}" onclick="event.stopPropagation(); applyQuickBtnAction(${s.id}, ${qIdx})">${escapeHtml(shortLbl)}</button>`;
+                        }).join('');
                         const quickBarHtml = !seatingArrangeMode ? `
                             <div class="seat-quick-bar teacher-only">
-                                <button class="seat-mini-btn plus" title="表現良好 +30 修為" onclick="event.stopPropagation(); updateExpById(${s.id}, 30, '課堂表現')">+30</button>
-                                <button class="seat-mini-btn minus" title="常規扣分 -30 修為" onclick="event.stopPropagation(); updateExpById(${s.id}, -30, '常規扣分')">-30</button>
-                                <button class="seat-mini-btn coin" title="賞賜 +50 妖丹" onclick="event.stopPropagation(); updateCoinsById(${s.id}, 50, '善行賞賜')">+50丹</button>
+                                ${seatQBtns}
                                 <button class="seat-mini-btn" title="${s.isAbsent ? '點擊恢復在席' : '標記今日請假'}" onclick="event.stopPropagation(); toggleAbsentById(${s.id})">${s.isAbsent ? '✅' : '🏠'}</button>
                             </div>
                             <div style="display:flex; gap:4px;">
@@ -10557,6 +10620,7 @@
         }
 
         function applyQuickBtnAction(studentId, btnIndex) {
+            if (!isTeacherMode) { showNotify('請先登入師尊模式再操作！'); return; }
             const btns = getActiveQuickButtons();
             const b = btns[btnIndex];
             if (!b) return;
@@ -10566,17 +10630,21 @@
                 const s = getStudentById(studentId);
                 if (!s) return;
                 pushUndoSnapshot(`${s.name} ${b.label}`);
-                updateExpById(studentId, expDelta, b.label, false, true);
+                const expRes = updateExpById(studentId, expDelta, b.label, false, true, true);
                 let finalCoins = coinDelta;
+                let usedCoin2x = false;
                 if (finalCoins > 0 && s.activeBuffs?.coin2x) {
                     finalCoins *= 2;
                     s.activeBuffs.coin2x = false;
+                    usedCoin2x = true;
                 }
                 s.coins = Math.max(0, (Number(s.coins) || 0) + finalCoins);
-                addStudentLog(s, finalCoins >= 0 ? 'plus' : 'minus', `${finalCoins > 0 ? '+' : ''}${finalCoins} 妖丹`, b.label);
+                addStudentLog(s, finalCoins >= 0 ? 'plus' : 'minus', `${finalCoins > 0 ? '+' : ''}${finalCoins} 妖丹`, b.label + (usedCoin2x ? '（✨聚寶符×2）' : ''));
                 markDirtyAndSave(false);
                 updateSingleCard(studentId);
-                showFloatTextById(`${expDelta > 0 ? '+' : ''}${expDelta}修 / ${finalCoins > 0 ? '+' : ''}${finalCoins}丹`, studentId, '#ffd700');
+                const expTxt = `${expRes.usedExp2x ? '💊' : ''}${expRes.delta > 0 ? '+' : ''}${expRes.delta}修`;
+                const coinTxt = `${usedCoin2x ? '✨' : ''}${finalCoins > 0 ? '+' : ''}${finalCoins}丹`;
+                showFloatTextById(`${expTxt} / ${coinTxt}`, studentId, (expRes.usedExp2x || usedCoin2x) ? '#22d3ee' : '#ffd700');
             } else if (expDelta !== 0) {
                 updateExpById(studentId, expDelta, b.label);
             } else if (coinDelta !== 0) {
@@ -10696,8 +10764,8 @@
             {
                 id: 'set_four_beasts',
                 name: '🐉 四象鎮世套',
-                desc: '神兵（銳金／軒轅）＋四象神獸（青龍／白虎／朱雀／玄武）＋法寶（青銅鏡／混沌珠）＋坐騎（九尾白虎）',
-                items: ['sword_gold', 'sword_xuanyuan', 'pet_qinglong', 'pet_baihu', 'pet_zhuque', 'pet_xuanwu', 'armor_bronze', 'armor_chaos', 'mount_tiger'],
+                desc: '神兵（銳金／軒轅）＋四象神獸（青龍／白虎／朱雀／玄武）＋法寶（混沌聚靈珠）＋坐騎（九尾白虎）',
+                items: ['sword_gold', 'sword_xuanyuan', 'pet_qinglong', 'pet_baihu', 'pet_zhuque', 'pet_xuanwu', 'armor_chaos', 'mount_tiger'],
                 bonus2: { cp: 350, title: '🐉 四象初鳴' },
                 bonus4: { cp: 1000, title: '✦ 四象聖尊' }
             },
@@ -10712,8 +10780,8 @@
             {
                 id: 'set_sword_immortal',
                 name: '⚔️ 九天劍仙套',
-                desc: '神兵（冰晶／炎陽／紫電／軒轅）＋靈獸（小劍靈／鯤鵬／幽冥幼龍）＋法寶（八卦鏡／金剛袈裟）＋坐騎（祥雲／御劍光翼）',
-                items: ['sword_ice', 'sword_fire', 'sword_purple', 'sword_xuanyuan', 'pet_spirit', 'pet_kunpeng', 'pet_whelp', 'armor_bagua', 'armor_kasaya', 'mount_cloud', 'mount_wings'],
+                desc: '神兵（冰晶／炎陽／紫電）＋靈獸（小劍靈／鯤鵬／幽冥幼龍）＋法寶（八卦鏡／金剛袈裟）＋坐騎（祥雲／御劍光翼）',
+                items: ['sword_ice', 'sword_fire', 'sword_purple', 'pet_spirit', 'pet_kunpeng', 'pet_whelp', 'armor_bagua', 'armor_kasaya', 'mount_cloud', 'mount_wings'],
                 bonus2: { cp: 320, title: '⚔️ 劍心通明' },
                 bonus4: { cp: 900, title: '✦ 九天劍仙' }
             }
@@ -10858,6 +10926,7 @@
             totalSec: 600,
             remainSec: 600,
             running: false,
+            rewarded: false,
             timerId: null,
             stability: 100,
             disturbances: 0,
@@ -10892,6 +10961,7 @@
             if (inp) inp.value = m;
             medState.totalSec = m * 60;
             medState.remainSec = m * 60;
+            medState.rewarded = false;
             medState.stability = 100;
             medState.disturbances = 0;
             updateMedTimerUI();
@@ -10926,10 +10996,11 @@
             if (distEl) distEl.innerText = String(medState.disturbances);
             const orb = document.getElementById('med-orb');
             if (orb) orb.classList.toggle('running', medState.running);
+            const inProgress = !medState.rewarded && medState.remainSec < medState.totalSec && medState.remainSec > 0;
             const startBtn = document.getElementById('med-start-btn');
-            if (startBtn) startBtn.innerText = medState.running ? '⏸️ 暫停閉關' : (medState.remainSec < medState.totalSec ? '🧘 繼續閉關' : '🧘 開始閉關');
+            if (startBtn) startBtn.innerText = medState.running ? '⏸️ 暫停閉關' : (inProgress ? '🧘 繼續閉關' : '🧘 開始閉關');
             const earlyBtn = document.getElementById('med-finish-now-btn');
-            if (earlyBtn) earlyBtn.style.display = (medState.remainSec < medState.totalSec) ? 'inline-block' : 'none';
+            if (earlyBtn) earlyBtn.style.display = inProgress ? 'inline-block' : 'none';
         }
 
         function startOrPauseMeditation() {
@@ -10941,8 +11012,9 @@
                 updateMedTimerUI();
                 return;
             }
-            if (medState.remainSec <= 0) {
+            if (medState.remainSec <= 0 || medState.rewarded) {
                 medState.remainSec = medState.totalSec;
+                medState.rewarded = false;
                 medState.stability = 100;
                 medState.disturbances = 0;
             }
@@ -10977,6 +11049,7 @@
             const m = Math.max(1, Math.min(90, parseInt(inp?.value) || 10));
             medState.totalSec = m * 60;
             medState.remainSec = m * 60;
+            medState.rewarded = false;
             medState.stability = 100;
             medState.disturbances = 0;
             medState.loudStreakMs = 0;
@@ -10986,26 +11059,66 @@
         }
 
         function completeMeditationEarly() {
-            if (!medState.running && medState.remainSec === medState.totalSec) return;
+            if (medState.rewarded) return;
+            if (!medState.running && (medState.remainSec === medState.totalSec || medState.remainSec <= 0)) return;
             completeMeditationSession(true);
         }
 
         function completeMeditationSession(isEarly = false) {
+            if (medState.rewarded) return;
+            medState.rewarded = true;
             stopMeditationTimerOnly();
             const present = getPresentStudents();
-            const baseExp = Math.max(0, parseInt(document.getElementById('med-reward-exp')?.value) || 50);
-            const baseCoins = Math.max(0, parseInt(document.getElementById('med-reward-coins')?.value) || 30);
+            const rawExpStr = document.getElementById('med-reward-exp')?.value;
+            const parsedExp = (rawExpStr !== undefined && rawExpStr !== null && String(rawExpStr).trim() !== '' && Number.isFinite(Number(rawExpStr)))
+                ? Math.trunc(Number(rawExpStr))
+                : 50;
+            const baseExp = Math.max(0, parsedExp);
+            const rawCoinStr = document.getElementById('med-reward-coins')?.value;
+            const parsedCoin = (rawCoinStr !== undefined && rawCoinStr !== null && String(rawCoinStr).trim() !== '' && Number.isFinite(Number(rawCoinStr)))
+                ? Math.trunc(Number(rawCoinStr))
+                : 30;
+            const baseCoins = Math.max(0, parsedCoin);
+
             const perfectBonus = (!isEarly && medState.disturbances === 0) ? 1.2 : Math.max(0.5, medState.stability / 100);
             const finalExp = Math.round(baseExp * perfectBonus);
             const finalCoins = Math.round(baseCoins * perfectBonus);
 
+            const oldSectLv = getSectLevel();
+            let leveledUpCount = 0;
+
             if (present.length > 0 && (finalExp > 0 || finalCoins > 0)) {
                 pushUndoSnapshot(`全班閉關圓滿 (+${finalExp}修/+${finalCoins}丹)`);
+                const perfectTag = (!isEarly && medState.disturbances === 0) ? '（完美入定×1.2）' : '';
                 present.forEach(s => {
-                    if (finalExp > 0) s.exp = (Number(s.exp) || 0) + finalExp;
-                    if (finalCoins > 0) s.coins = (Number(s.coins) || 0) + finalCoins;
-                    addStudentLog(s, 'plus', `+${finalExp}修 / +${finalCoins}丹`, `🧘 閉關靜心圓滿${(!isEarly && medState.disturbances === 0) ? '（完美入定×1.2）' : ''}`);
+                    let sExp = finalExp;
+                    let sCoins = finalCoins;
+                    let buffTags = [];
+                    if (sExp > 0) {
+                        const oldLv = calculateLevel(s.exp);
+                        if (s.activeBuffs?.exp2x) { sExp *= 2; s.activeBuffs.exp2x = false; buffTags.push('💊悟道丹×2'); }
+                        s.exp = (Number(s.exp) || 0) + sExp;
+                        const newLv = calculateLevel(s.exp);
+                        if (newLv > (s.bestLevel || 1)) s.bestLevel = newLv;
+                        if (newLv > oldLv) leveledUpCount++;
+                    }
+                    if (sCoins > 0) {
+                        if (s.activeBuffs?.coin2x) { sCoins *= 2; s.activeBuffs.coin2x = false; buffTags.push('✨聚寶符×2'); }
+                        s.coins = (Number(s.coins) || 0) + sCoins;
+                    }
+                    const deltaParts = [];
+                    if (sExp > 0) deltaParts.push(`+${sExp}修`);
+                    if (sCoins > 0) deltaParts.push(`+${sCoins}丹`);
+                    const extraTag = buffTags.length > 0 ? `（${buffTags.join('、')}）` : '';
+                    addStudentLog(s, 'plus', deltaParts.join(' / '), `🧘 閉關靜心圓滿${perfectTag}${extraTag}`);
                 });
+                const newSectLv = getSectLevel();
+                if (newSectLv > oldSectLv) {
+                    grantClassSectShards(newSectLv);
+                    showLevelUpEffect(`🏯 宗門靈脈晉升 Lv.${newSectLv}！全班天降秘境碎片！`);
+                } else if (leveledUpCount > 0) {
+                    showLevelUpEffect(`✨ 閉關圓滿！共有 ${leveledUpCount} 位弟子修為升級！`);
+                }
                 markDirtyAndSave(false);
                 renderSectVein();
                 renderGrid();
@@ -11014,7 +11127,7 @@
             fxFireworksCelebration();
             const st = document.getElementById('med-status-text');
             if (st) st.innerText = `🎉 閉關出關圓滿！全班在席 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}！`;
-            showNotify(`🧘 閉關圓滿！全班 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}！`);
+            showNotify(`🧘 閉關圓滿！全班 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}${leveledUpCount > 0 ? `（${leveledUpCount} 人升級！）` : ''}！`);
             updateMedTimerUI();
         }
 
@@ -11142,7 +11255,7 @@
 
         function triggerMeditationMonsterBattle() {
             closeMeditationModal();
-            openBattleModal();
+            openBattleModal(true);
             showNotify('👹 噪音引來妖獸驚擾閉關！請抽派弟子迎戰驅逐！');
         }
     </script>
