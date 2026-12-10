@@ -4624,10 +4624,6 @@
             showNotify("🔓 已恢復為系統預設口令。");
         }
 
-        // ====== 【全手工像素向量 SVG 繪製引擎】 ======
-        // 將 16×16 / 16×20 像素點陣編譯為銳利無鋸齒的內嵌 SVG，支援橫向同色合併與「透明精靈／框飾徽章」雙輸出
-        const PIXEL_SPRITES = { "pet_fox": { "palette": { "K": "#1b263b", "W": "#f8fafc", "S": "#cbd5e1", "B": "#38bdf8", "D": "#0284c7", "P": "#fda4af", "G": "#fbbf24", "C": "#bae6fd" }, "grid": ["................", "..KK......KK....", ".KPKK....KKPK...", ".KWWKKKKKKWWK...", ".KWWWWWWWWWWK...", "..KWKWWWWKWK..C.", "..KWGWWWWGWK.CBC", "..KWWBWWBWWK..C.", "...KWWKKWWK..KK.", "..KKWWWWWWKKKWWK", ".KWWBWWWWBWWWWBK", ".KWWWWWWWWWWWBWK", ".KSWWWWWWWWWBWWK", "..KWWK..KWWKKBK.", "..KDDK..KDDK....", "...KK....KK....."] }, "pet_spirit": { "palette": { "K": "#1e1b4b", "H": "#312e81", "F": "#fde68a", "R": "#f472b6", "C": "#67e8f9", "P": "#a78bfa", "V": "#6d28d9", "G": "#fde047", "W": "#f8fafc" }, "grid": [".....GGGGGG.....", "....KHHHHHHK....", "...KHHGHHGHHK...", "...KHHHHHHHHK...", "...KHFFFFFFHK...", "...KHFKFFKFHK..W", "...KHFRFFRFHK.WW", "....KFFFFFFK.CWC", "....KKCCCCKK.CGC", "...KPPWWWWPPK.G.", "..KCPPPPPPPPCK..", "..K.KPVVVVPK.K..", "....KPVCCVPK....", "....KVV..VVK....", ".....C....C.....", "....C......C...."] }, "pet_turtle": { "palette": { "K": "#052e16", "E": "#10b981", "D": "#047857", "L": "#6ee7b7", "G": "#fbbf24", "Y": "#fef08a", "B": "#38bdf8", "W": "#e0f2fe" }, "grid": ["................", ".....KKKKKK.....", "...KKDEEEEDKK...", "..KDEGEEEEGEDK..", ".KDEEGGGGGGEDK..", ".KDDGELEELEGDK..", ".KGGGGGGGGGGGGK.", ".KGGGGGGGGGGGGKK", "KKLLKKKKKKKKLLLK", "KLLLLKDDDDKLLYKK", "KKLLLKDDDDKLLLLK", ".KKKK.KDDK.KKKK.", "..KLLK....KLLK..", "B.KKKK....KKKK.B", "WBB..B....B..BBW", "....WW....WW...."] }, "sword_purple": { "palette": { "K": "#1e1b4b", "W": "#f0f9ff", "C": "#38bdf8", "P": "#c084fc", "V": "#7e22ce", "G": "#fbbf24", "Y": "#fef08a", "H": "#4c1d95" }, "grid": [".............KK.", "............KWWK", "...........KWWCK", ".........YKWWCPK", "........Y.KWCPVK", ".........KWCPVK.", "........KWCPVK.Y", ".......KWCPVK...", "......KWCPVK....", ".....KWCPVK.....", "...KKWCPVK......", "..KGGWPVK.......", "...KGPGK........", "..KHKGGK........", ".KGHK..K........", ".KK............."] }, "sword_xuanyuan": { "palette": { "K": "#451a03", "Y": "#fef9c3", "G": "#facc15", "O": "#d97706", "R": "#dc2626", "L": "#fca5a5", "B": "#78350f", "W": "#ffffff" }, "grid": ["............KKK.", "...........KYYGK", "..........KYYGGK", "....W....KYYGOGK", "........KYYGOGK.", ".......KYYGOGK..", "......KYYGOGK.W.", ".....KYYGOGK....", "....KYYGOGK.....", "..KKKYGOGK......", ".KGGGRLOK.......", "..KOGROGK.......", "..KBBKGGK.......", ".KGBK..KK.......", "KRGK............", ".KK............."] }, "shop": { "palette": { "K": "#271608", "G": "#fbbf24", "Y": "#fef08a", "R": "#b91c1c", "D": "#7f1d1d", "W": "#fffbeb", "B": "#92400e" }, "grid": [".......KK.......", ".....KKGGKK.....", "...KKYYYYYYKK...", ".KKGGGGGGGGGGKK.", "KRRRRRRRRRRRRRRK", ".KKKKKKKKKKKKKK.", "...KRRWWWWWRRK..", "...KRRWGGWWRRK..", "...KRRWGGWWRRK..", "..KKRRRRRRRRRKK.", ".KGGGGGGGGGGGGGK", "..KKBBKKKKKKBBK.", "...KBBKRRRRKBBK.", "...KBBKDDDDKBBK.", "..KBBBBBBBBBBBBK", "..KKKKKKKKKKKKKK"] }, "card_music": { "palette": { "K": "#2e1065", "G": "#fbbf24", "Y": "#fef08a", "P": "#a855f7", "L": "#e9d5ff", "C": "#38bdf8", "R": "#ef4444" }, "grid": [".....KKKKKK.....", "....KGGGGGGK....", "...KGPPPPPPGK...", "..KGPPPLLLPPGK..", "..KGPPLGGGLPGK..", "..KGPPLGYGLPGK..", "..KGPPLG.GLPGK..", "..KGPPPG.GLPGK..", "..KGPCCG.CCPGK..", "..KGPCCGKCCPGK..", "..KGPPPK.PPPGK..", "...KGPPPPPPGK...", "....KGGGGGGK....", ".....KKRRKK.....", "......KRRK......", "......R..R......"] }, "card_helper": { "palette": { "K": "#422006", "G": "#f59e0b", "Y": "#fde047", "W": "#fffbeb", "R": "#dc2626", "O": "#b45309" }, "grid": ["......KKKK......", ".....KYYYYK.....", "....KGYWWYGK....", "...KGGYYYYGGK...", "...KGOOOOOOGK...", "...KGOWYYWOGK...", "...KGOYYYYOGK...", "...KGWYYYYWGK...", "...KGOYYYYOGK...", "...KGOWYYWOGK...", "...KGOOOOOOGK...", "...KGGYYYYGGK...", "....KGGGGGGK....", ".....KKRRKK.....", ".....KRRRRK.....", "......R..R......"] }, "card_buddy": { "palette": { "K": "#052e16", "E": "#10b981", "L": "#6ee7b7", "G": "#fbbf24", "R": "#dc2626", "W": "#fef9c3" }, "grid": ["......KKKK......", ".....KRRRRK.....", "....KRRGGRRK....", "..KKKGGGGGGKKK..", ".KEELKGGGGKLEEK.", ".KELWKEGGKEWLEK.", ".KEEEKEGGKEEEEK.", ".KEEEKKRRKKEEEK.", ".KEEEKEGGKEEEEK.", ".KELWKEGGKEWLEK.", ".KEELKGGGGKLEEK.", "..KKKGGGGGGKKK..", ".....KRRRRK.....", "....KRR..RRK....", "....KR....RK....", "................"] }, "card_nap": { "palette": { "K": "#1e293b", "N": "#1e3a8a", "B": "#3b82f6", "Y": "#fde047", "W": "#f8fafc", "S": "#cbd5e1", "G": "#d97706" }, "grid": ["..KKKKKKKKKKKK..", ".KGGNNNNNNNNGGK.", "..KKNNNNNNNNKK..", "...KNNYYYYNNK...", "...KNYYNNNNNK...", "...KNYNNNNWNK...", "...KNYYNNNNNK...", "...KNNYYYYNNK...", "...KNNNNNNNNK...", "...KNWWNNWWWK...", "..KKWWWWWWWWKK..", "..KSSWWWWWWSSK..", "...KKKKKKKKKK...", ".KGGNNNNNNNNGGK.", "..KKKKKKKKKKKK..", "................"] }, "ticket": { "palette": { "K": "#450a0a", "R": "#dc2626", "D": "#991b1b", "G": "#fbbf24", "Y": "#fef08a", "W": "#fffbeb" }, "grid": [".KK..........KK.", "KGGKKKKKKKKKKGGK", ".KKRRRRRRRRRRKK.", "..KRRGGGGGGGRRK.", "..KRRGWWWWGGRRK.", "..KRRGWYYWGGRRK.", "..KRRGWWWWGGRRK.", "..KRRGWYYWGGRRK.", "..KRRGWWWWGGRRK.", "..KRRGGGGGGGRRK.", "..KRRRRRRRRRRRK.", ".KKDDDDDDDDDDKK.", "KGGKKKKKKKKKKGGK", ".KK..........KK.", "................", "................"] }, "sword": { "palette": { "K": "#1f2937", "W": "#f8fafc", "S": "#94a3b8", "G": "#fbbf24", "B": "#78350f", "R": "#dc2626" }, "grid": [".............KK.", "............KWWK", "...........KWWWK", "..........KWWSK.", ".........KWWSK..", "........KWWSK...", ".......KWWSK....", "......KWWSK.....", ".....KWWSK......", "...KKWWSK.......", "..KGGWSK........", "...KGGK.........", "..KBKGGK........", ".KRBK..K........", ".KK.............", "................"] }, "pet": { "palette": { "K": "#082f49", "B": "#0ea5e9", "L": "#7dd3fc", "G": "#fbbf24", "W": "#f0f9ff", "R": "#ef4444" }, "grid": ["....G......G....", "...KGGKKKKGGK...", "...KBBBBBBBBK...", "..KBBWBBBBWBBK..", "..KBBKBBBBKBBK..", "..KBBBBBBBBBBK..", "...KBBGLLGBBK...", "....KKLLLLKK....", "...KBBLLLLBBK...", "..KBBBLLLLBBBK..", "..KBBKLLLLKBBK..", "...KK.KLLK.KK...", ".....KBLLBK.KK..", "....KBB..BBKBBK.", "....KGG..GGKKK..", "................"] }, "monster": { "palette": { "K": "#1c0a0a", "R": "#b91c1c", "D": "#7f1d1d", "W": "#fef2f2", "Y": "#facc15", "G": "#d97706" }, "grid": ["..KK........KK..", ".KWWK......KWWK.", "..KWWKKKKKKWWK..", "..KRRRRRRRRRRK..", ".KRRDRRRRRRDRRK.", ".KRRYYRRRRYYRRK.", ".KRRRRRRRRRRRRK.", ".KRRKWWKKWWKRRK.", "..KRRWWWWWWWRK..", "..KDRRRRRRRRDK..", ".KDDRRGGGGGRRDK.", ".KDDKRRRRRRKDDK.", "..KK.KRRRRK.KK..", ".....KDRRDK.....", "....KDD..DDK....", "....KK....KK...."] }, "chest": { "palette": { "K": "#271608", "B": "#92400e", "L": "#b45309", "G": "#fbbf24", "Y": "#fef08a", "R": "#dc2626" }, "grid": ["................", "..KKKKKKKKKKKK..", ".KGGLLLLLLLLGGK.", "KGGLBBBBBBBBLLGK", "KGGLLLLLLLLLLGGK", "KGGGGGGGGGGGGGGK", "KBBBBGGYYGGBBBBK", "KBBBBGGRRGGBBBBK", "KGGGGGGGGGGGGGGK", "KBBBBBBGGBBBBBBK", "KLLLLLLGGLLLLLLK", "KBBBBBBGGBBBBBBK", "KGGGGGGGGGGGGGGK", ".KKKKKKKKKKKKKK.", "................", "................"] }, "title": { "palette": { "K": "#3b0764", "G": "#fbbf24", "Y": "#fef08a", "O": "#d97706", "R": "#dc2626", "C": "#38bdf8" }, "grid": ["................", ".......KK.......", "..KK..KYYK..KK..", ".KYYK.KGGK.KYYK.", ".KGGKKGGGGKKGGK.", ".KGGGGYYYYGGGGK.", "..KGGCRGGCRGGK..", "..KGGGGYYGGGGK..", "..KOOOOOOOOOOK..", "..KGGYYYYYYGGK..", "..KOOOOOOOOOOK..", "...KKKKKKKKKK...", "................", "................", "................", "................"] }, "levelup": { "palette": { "K": "#713f12", "G": "#facc15", "Y": "#fef08a", "W": "#ffffff", "O": "#ea580c" }, "grid": [".......GG.......", ".......GY.......", "..O...GYYG...O..", "...G..GWWG..G...", "....GGYWWYGG....", "....GYWWWWYG....", "..GGYWWWWWWYGG..", "GGYYWWWWWWWWYYGG", "GGYYWWWWWWWWYYGG", "..GGYWWWWWWYGG..", "....GYWWWWYG....", "....GGYWWYGG....", "...G..GWWG..G...", "..O...GYYG...O..", ".......GY.......", ".......GG......."] }, "avatarMale": { "palette": { "K": "#172554", "H": "#1e293b", "R": "#dc2626", "F": "#fed7aa", "B": "#1d4ed8", "L": "#60a5fa", "W": "#f8fafc", "G": "#fbbf24", "D": "#0f172a" }, "grid": [".....KKKKKK.....", "....KHHHHHHK....", "...KRRRRRRRRK...", "...KHHHHHHHHK...", "...KHFFFFFFHK...", "...KHFKFFKFHK...", "...KHFFFFFFHK...", "....KFFFFFFK....", "....KKWWWWKK....", "...KBBWWWWBBK...", "..KBBBWGGWBBBK..", "..KBBKBBBBKBBK..", "..KFK.KGGK.KFK..", "......KBBK......", ".....KBBBBK.....", ".....KBLLBK.....", ".....KBBKBK.....", ".....KDDKDK.....", "....KDDKKDDK....", "....KKKKKKKK...."] }, "avatarFemale": { "palette": { "K": "#450a0a", "H": "#1e293b", "R": "#e11d48", "P": "#fda4af", "F": "#ffedd5", "W": "#fffbeb", "G": "#fbbf24", "D": "#881337" }, "grid": ["....KK....KK....", "...KHHKKKKHHK...", "...KHHGHHGHHK...", "..KHHHHHHHHHHK..", "..KHHFFFFFFHHK..", "..KHHFKFFKFHHK..", "..KHHFPFFPFHHK..", "..KH.KFFFFK.HK..", "....KKWWWWKK....", "...KRRWWWWWRK...", "..KRRRWGGWRRRK..", "..KRRKRRRRKRRK..", "..KFK.KGGK.KFK..", ".....KRRRRK.....", "....KRRWWWRK....", "....KRRWWWRK....", "...KDDDRRRDDK...", "....KKK..KKK....", "....KDD..DDK....", ".....KK..KK....."] }, "boss_flame": { "palette": { "K": "#1a0505", "R": "#b91c1c", "D": "#7f1d1d", "O": "#ea580c", "Y": "#facc15", "W": "#fef9c3", "G": "#d97706", "P": "#450a0a" }, "grid": ["....W..........W....", "...WOW........WOW...", "..KOYOK..WW..KOYOK..", "..KYYOK.WOOW.KOYYK..", "...KYYKKOYYOKKYYK...", "....KRRRRRRRRRRK....", "...KRRDRRRRRRDRRK...", "..KRRDYYRRRRYYDRRK..", "..KRRRWYRRRRWWRRRK..", "..KRRRRRRRRRRRRRRK..", "..KRRKWWKWWKWWKRRK..", "...KRRKWWWWWWKRRK...", "..KKDRRRRRRRRRRDKK..", ".KGGPRRROYYORRRPGGK.", "KGGPPRROYYYYORRPGGPK", "KPPKDRROOYYOORRDKPPK", ".KK.KDRRRRRRRRDK.KK.", "....KDDKRRRRKDDK....", "...KDDK.KKKK.KDDK...", "...KKK........KKK..."] }, "boss_ice": { "palette": { "K": "#082032", "B": "#0284c7", "C": "#38bdf8", "L": "#bae6fd", "W": "#f8fafc", "D": "#0c4a6e", "Y": "#fde047", "P": "#7dd3fc" }, "grid": [".K................K.", ".KLK....K..K....KLK.", ".KLLK..KLKKLK..KLLK.", "..KCCKKCCCCCCKKCCK..", "..KBBBBBBBBBBBBBBK..", ".KBBCCBBBBBBBBCCBBK.", ".KBCLLKBBBBBBKLLCBK.", ".KBCWWKYYBBYYKWWCBK.", "..KBBBBBBBBBBBBBBK..", "..KBDKWWKWWKWWKDBK..", ".KBBDDKWWWWWWKDDBBK.", "KLLBDDDDWWWWDDDDBLLK", "KCCBBDDWWWWWWDDDBCCK", ".KCCBBKWWLLWWKBBCCK.", "..KBB.KWWWWWWK.BBK..", "...K..KBDWWDBK..K...", ".....KBBK..KBBK.....", "....KCCK....KCCK....", "...PWWKP....PKWWP...", "....PP........PP...."] }, "boss_shadow": { "palette": { "K": "#120721", "V": "#581c87", "P": "#9333ea", "L": "#d8b4fe", "G": "#facc15", "Y": "#fef08a", "R": "#f43f5e", "C": "#22d3ee", "W": "#ffe4e6" }, "grid": ["........KGGK........", "....K..KGYGYK..K....", "...KGKKGGGGGGKKGK...", "...KGGGGGGGGGGGGK...", "....KVVVVVVVVVVK....", ".C..KVVPPPPPPVVK..C.", "CYC.KVPRRPPPRRVK.CYC", ".C..KVPWWPPWWPVK..C.", "....KVVPPPPPPVVK....", "...KKVVVVGGVVVVKK...", "..KPPVVVGGGGVVVPPK..", ".KPPPVVGLLLLGVVPPPK.", ".KPPKVVGLLYLGVVKKPK.", ".KVK.KVVGGGGVVK.KVK.", "..K..KVVVPPVVVK..K..", "....KVVVPPPPVVVK....", "...KVVVVKKKKVVVVK...", "...KVVVK....KVVVK...", "....LKK......KKL....", ".....L........L....."] }, "armor_bamboo": { "palette": { "K": "#052e16", "G": "#16a34a", "L": "#4ade80", "D": "#166534", "Y": "#facc15", "R": "#dc2626", "W": "#ecfdf5" }, "grid": [".......KK.......", "......KRRK......", ".....KRYRK......", "....KKKGGKK.....", "...KGGLLGGGK....", "..KGLWLLGDDGK...", "..KGLGLLGDGGK...", "..KGGLLGGDDGK...", "..KGDDGGLLGGK...", "...KGDGGLLGK....", "....KGGGGGK.....", ".....KKYKK......", "......KRRK......", ".....KR..RK.....", ".....R....R.....", "................"] }, "armor_bronze": { "palette": { "K": "#271608", "B": "#b45309", "L": "#f59e0b", "D": "#78350f", "C": "#67e8f9", "W": "#ecfeff", "T": "#0d9488" }, "grid": ["................", "....KKKKKKKK....", "..KKBLLLLLLBKK..", ".KBLDDDDDDDDLBK.", ".KLDDCCCCCCDDLK.", "KLDCCWWCCCCCDDLK", "KLDCWWCCCTCCCLLK", "KLDCWCCCTTTCCTLK", "KLDCCCCCTTTCCTLK", "KLDDCCCCTCCCLLDK", ".KLDCCCCCCCCDLK.", ".KBLDDDDDDDDLBK.", "..KKBBBBBBBBKK..", "....KKKKKKKK....", "......KBBK......", ".......KK......."] }, "armor_bagua": { "palette": { "K": "#1c1917", "G": "#facc15", "O": "#b45309", "W": "#f8fafc", "D": "#0f172a", "C": "#38bdf8", "R": "#dc2626" }, "grid": ["....KKKKKKKK....", "...KGGGGGGGGK...", "..KGOOKKKKOOGK..", ".KGOKWWWWWWKOGK.", "KGOKWWWWDDWWKOGK", "KGOKWWWWWDDWKOGK", "KGOKWWKWWDDWKOGK", "KGOKWWWWDDDDKOGK", "KGOKWWDDDDDDKOGK", "KGOKWDDWDDDDKOGK", "KGOKWWDDDDDDKOGK", ".KGOKDDDDDDKOGK.", "..KGOOKKKKOOGK..", "...KGGGGGGGGK...", "....KKKRRKKK....", "......KRRK......"] }, "armor_kasaya": { "palette": { "K": "#450a0a", "R": "#b91c1c", "D": "#7f1d1d", "G": "#facc15", "Y": "#fef08a", "O": "#ea580c", "W": "#fffbeb" }, "grid": ["....KK....KK....", "...KGGKKKKGGK...", "..KGYGYYYYGYGK..", ".KGRRGGRRGGRRGK.", "KGRRRGGRRGGRRRGK", "KGRGGRRRRGGRGRGK", "KGGRRRGGGGGRRGGK", ".KDRRGYYYYGRRDK.", ".KDRRGYWWYGRRDK.", ".KDRRGYYYYGRRDK.", "..KDRRGGGGGRRDK.", "..KDRRRRRRRRDK..", "..KGGDDDDDDGGK..", "..KGGGGGGGGGGK..", "...KKKKKKKKKK...", "................"] }, "armor_chaos": { "palette": { "K": "#1e1b4b", "P": "#9333ea", "V": "#581c87", "C": "#22d3ee", "W": "#ffffff", "G": "#fde047", "L": "#e9d5ff" }, "grid": [".......GG.......", ".....GGGGGG.....", "...GGKKKKKKGG...", "..GKKPPCCPPKKG..", ".GKPPWCCCCPPPKG.", ".KPPWWCCCCLPPPK.", "GKPPWCCLLCLPPPKG", "GKPPCCLLLLCPPPKG", "GKPPCCLLLLVPPPKG", "GKPPVCLLVVVPPPKG", ".KPPVVVVVVVPPPK.", ".GKPPVVVVVPPPKG.", "..GKKVVVVVVKKG..", "...GGKKKKKKGG...", ".....GGGGGG.....", ".......GG......."] }, "mount_crane": { "palette": { "K": "#334155", "W": "#f8fafc", "S": "#cbd5e1", "C": "#38bdf8", "L": "#bae6fd", "R": "#ef4444", "G": "#facc15" }, "grid": ["............KK..", "..KK.......KWWK.", ".KWWK.....KWWWK.", ".KWWWK...KWWWSK.", "..KWWWK.KWWWSK..", "..KWWWSKWWWSK...", "...KWWWSWWSK..KR", "...KWWWWWSKKKWK.", "....KWWWWWSSWK..", "..CC.KWWWWWWK...", ".CLLCKWSSSSWK...", "CC..KWWK..KWWK..", "....KWSK..KWSK..", "...KWSK....KWSK.", "...KKK......KKK.", "................"] }, "mount_cloud": { "palette": { "K": "#1e3a5f", "W": "#f8fafc", "L": "#bae6fd", "C": "#38bdf8", "G": "#facc15", "Y": "#fef08a", "S": "#94a3b8" }, "grid": ["................", "................", ".....GGGGGG.....", "....GYYYYYYG....", "...KKKKKKKKKK...", "..KWWWWWWWWWWK..", ".KWWWWLWWWLWWWK.", "KWWWLWWWLWWWLWWK", "KWWLLLLLLLLLLWWK", "KWLLCCCCCCCCLLWK", ".KLLCCCCCCCCLLK.", "..KKLLLLLLLLKK..", ".CC.KKKKKKKK.CC.", "CLL..CC..CC..LLC", ".....LL..LL.....", "................"] }, "mount_wings": { "palette": { "K": "#1e3a8a", "C": "#38bdf8", "L": "#bae6fd", "W": "#ffffff", "G": "#facc15", "Y": "#fef08a", "B": "#2563eb" }, "grid": ["KK............KK", "KCK..........KCK", "KLCK........KCLK", "KLLCK......KCLLK", ".KWWCK....KCWWK.", ".KWWLCK..KCLWWK.", "..KWWLCKKCLWWK..", "..KBBWCGYCWBBK..", "...KBBGGYGBBK...", "..KWWCGGGGCWK...", ".KWWLCK..KCLWK..", ".KLLCK....KCLK..", "..KCK......KCK..", "..KK........KK..", "................", "................"] }, "mount_tiger": { "palette": { "K": "#1e293b", "W": "#f8fafc", "S": "#cbd5e1", "G": "#facc15", "C": "#38bdf8", "B": "#0284c7", "P": "#fda4af" }, "grid": [".KK..KK....KK...", "KWWKKWWK..KCCK..", "KWWWWWWK.KWWCK..", "KWGWWGWK.KWWWC..", "KWWKKWWK..KWWWK.", ".KWWWWK..KKWWWK.", "..KWWKKKKWWWWWKK", ".KWWKWWKWWKWWWWK", "KWWKWWWWWWKWWWWK", "KWWWWWWWWWWWSWWK", "KWWKWWWWWWKWSWWK", ".KKWWK..KWWKKCK.", "..KWWK..KWWK.CC.", "..KGGK..KGGK....", "...KK....KK.....", "................"] }, "pill_exp2x": { "palette": { "K": "#1e1b4b", "C": "#06b6d4", "L": "#67e8f9", "W": "#ffffff", "B": "#0e7490", "G": "#facc15", "Y": "#fef08a" }, "grid": [".......G........", "......GYG.......", "....KKKKKKKK....", "...KCCLLLLCCK...", "..KCLWWLLLLCCK..", ".KCLWWLLLLLLCCK.", ".KCLWLLLLLLCCBK.", ".KCLLLLLLLCCBBK.", ".KCLLLLLLCCCBBK.", ".KCCLLLLCCCBBBK.", "..KCCCCCCCBBBK..", "...KBBBBBBBBK...", "....KKKKKKKK....", "..G..........G..", ".GYG........GYG.", "..G..........G.."] }, "talisman_coin2x": { "palette": { "K": "#451a03", "Y": "#fef08a", "G": "#facc15", "O": "#d97706", "R": "#dc2626", "W": "#fffbeb" }, "grid": ["....KKKKKKKK....", "...KYYYYYYYYK...", "...KYRRRRRRYK...", "...KYRYYYYRYK...", "...KYRYRRYRYK...", "...KYYRRRRYYK...", "...KYRYYYYRYK...", "...KYYRYYRYYK...", "...KGGGRRGGGK...", "...KGGRRGRGGK...", "...KGGGRRGGGK...", "...KGGGGGGGGK...", "...KOOOOOOOOK...", "....KKKKKKKK....", "......G..G......", ".....Y....Y....."] }, "doll_shield": { "palette": { "K": "#271608", "B": "#d97706", "L": "#fde68a", "D": "#92400e", "R": "#dc2626", "C": "#38bdf8", "W": "#ffffff" }, "grid": [".....KKKKKK.....", "....KLLLLLLK....", "...KLLKLLKLLK...", "...KLLLLLLLLK...", "....KLLRRLLK....", "....KKBBBBKK....", ".KKKBBBBBBBBKKK.", "KLLBBRRRRRRBBLLK", ".KKKBBBRRBBBKKK.", "....KBBBBBBK....", "....KBDCCDBK....", "....KBDDDDK.....", "....KBB..BBK....", "....KDD..DDK....", ".....KK..KK.....", "................"] }, "token_rescue": { "palette": { "K": "#052e16", "G": "#facc15", "Y": "#fef08a", "E": "#10b981", "L": "#6ee7b7", "R": "#ef4444", "W": "#ffffff" }, "grid": [".....KKKKKK.....", "....KGGGGGGK....", "...KGEEEEEEGK...", "..KGEELWWLEEGK..", "..KGEELWWLEEGK..", "..KGEWWWWWWEEK..", "..KGEWWWWWWEEK..", "..KGEELWWLEEGK..", "..KGEELWWLEEGK..", "..KGEEEEEEEEGK..", "...KGGGGGGGGK...", "....KKRRRRKK....", ".....KRRRRK.....", ".....KR..RK.....", "....KR....RK....", "................"] }, "shard_qinglong": { "palette": { "K": "#082f49", "C": "#06b6d4", "L": "#67e8f9", "W": "#ecfeff", "B": "#0284c7", "D": "#0369a1", "G": "#facc15" }, "grid": [".......KK.......", "......KLLK......", ".....KLLWWK.....", "....KLLWWCCK....", "...KLLWCCCCCK...", "..KLLCCCCBBBBK..", "..KCCCCBBBBDDK..", "..KCCCBBBBDDDK..", "..KCCBBBBDDDDK..", "...KBBBBDDDDK...", "....KBBDDDDK....", ".....KDDDDK.....", "......KDDK......", ".......KK.......", "....G......G....", "................"] }, "shard_zhuque": { "palette": { "K": "#450a0a", "R": "#ef4444", "O": "#f97316", "Y": "#facc15", "W": "#fef9c3", "D": "#b91c1c" }, "grid": ["..........KKK...", "........KKYYYK..", ".......KYYWWYK..", "......KYYOOWYK..", ".....KYYOORRYK..", "....KYYORRRDDK..", "...KYYORRRDDK...", "...KYORRRDDK....", "..KYORRRDDK.....", "..KORRRDDK......", "..KRRDDKK.......", "...KDDK.........", "..KYYK..........", ".KYYK...........", ".KKK............", "................"] }, "shard_xuanyuan": { "palette": { "K": "#451a03", "Y": "#fef9c3", "G": "#facc15", "O": "#d97706", "W": "#ffffff", "R": "#dc2626" }, "grid": ["..........KK....", ".........KYYK...", "........KYYWGK..", ".......KYYWGOK..", "......KYYWGOK...", ".....KYYWGOK....", "....KYYGGOK.....", "....KYGGOK......", "...KYYGOK.......", "...KYGGK........", "..KYYGK..K......", "..KYGK..KGK.....", "..KKK....K......", ".....W..........", "................", "................"] }, "shard_spiritstone": { "palette": { "K": "#2e1065", "P": "#a855f7", "L": "#e9d5ff", "W": "#ffffff", "V": "#6b21a8", "C": "#38bdf8", "G": "#fde047" }, "grid": [".......KK.......", "......KLLK......", ".....KLWWLK.....", "....KLWWPPLK....", "...KLWPPPPPPK...", "..KLLPPPCCPPPK..", "..KPPPCCWWCPPK..", "..KPPPCWWCPVPK..", "..KPPPCCCCPVPK..", "...KPPPPPPVVPK..", "....KPPPVVVPK...", ".....KPVVVPK....", "......KVVPK.....", ".......KKK......", "...G........G...", "................"] }, "pet_baihu": { "palette": { "K": "#0f172a", "W": "#f8fafc", "S": "#cbd5e1", "B": "#38bdf8", "C": "#e0f2fe", "G": "#facc15", "O": "#d97706", "P": "#fda4af" }, "grid": ["C..KK......KK..C", ".CKWWK....KWWKC.", "..KWWKKKKKKWWK..", ".KWWWBWWWWBWWWK.", ".KWWWWBWWBWWWWK.", ".KWGWKWWWWKWGWK.", "..KWWWWPPWWWWK..", "..KKWWGGGGWWKK..", ".CKBKKOOOOOKKBC.", "C.KWWBWWWWBWWK.C", "..KWWWWBWWBWWK..", "..KSSWWWWWWSSK..", "...KWWK..KWWK...", "...KBBK..KBBK...", "..CKKK....KKKC..", "..C..........C.."] }, "pet_xuanwu": { "palette": { "K": "#042f2e", "T": "#0d9488", "E": "#2dd4bf", "L": "#99f6e4", "G": "#facc15", "B": "#2563eb", "C": "#60a5fa", "W": "#e0f2fe" }, "grid": ["..........KKK...", ".........KCCGK..", "........KCBBCK..", "....KKKKK..KCK..", "..KKTEEETKKKCK..", ".KTEGEEEGETKCK..", "KTEGGLLLGGTKCK..", "KTEGLGGGLGTKKK..", "KGGGGGGGGGGGGK..", "KTTGGTTTTGGTTK..", "KKLLKKKKKKLLKK..", "KLLK.KTTK.KLLK..", ".KK..KTTK..KK...", "W.BB.KKKK.BB.W..", "WWBBBB..BBBBWW..", "..WW......WW...."] }, "shard_baihu": { "palette": { "K": "#0f172a", "W": "#ffffff", "S": "#cbd5e1", "B": "#38bdf8", "C": "#bae6fd", "G": "#facc15" }, "grid": ["........KKK.....", ".......KGGGK....", "......KGGGGGK...", ".....KKWWWWWK...", "....KWWWWWWSK...", "....KWWWWWSSK...", "...KWWWWWSSK..C.", "...KWWWWSSK..CB.", "...KWWWSSK..C...", "....KWWSSK......", "....KWWSSK......", "..C..KWSSK......", ".BC..KWSSK......", "..C...KWSK......", ".......KK.......", "................"] }, "shard_xuanwu": { "palette": { "K": "#042f2e", "T": "#0f766e", "E": "#14b8a6", "L": "#5eead4", "G": "#facc15", "Y": "#fef08a", "C": "#38bdf8" }, "grid": ["......KKKK......", "....KKGGGGKK....", "...KGGEEEEGGK...", "..KGEELTTLEEGK..", ".KGEELGYYGLEEGK.", ".KGEELGYYGLEEGK.", ".KGETTGYYGTTEGK.", ".KGETTGGGGTTGGK.", ".KGETTTTTTTTEGK.", ".KGGTTTTTTTTGGK.", "..KGTTTTTTTTGK..", "...KGGTTTTGGK...", "....KKGGGGKK....", "..C...KKKK...C..", ".CC..........CC.", "................"] } };
-
         function svgToDataUri(svg) {
             return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
         }
@@ -4645,23 +4641,6 @@
         };
 
         const PAPER_DOLL_CACHE = {};
-
-        function renderPixelGridToRects(grid, pal, padX = 0, padY = 0) {
-            let out = '';
-            for (let y = 0; y < grid.length; y++) {
-                const row = grid[y];
-                let x = 0;
-                while (x < row.length) {
-                    const ch = row[x];
-                    if (ch === '.' || !pal[ch]) { x++; continue; }
-                    let run = 1;
-                    while (x + run < row.length && row[x + run] === ch) run++;
-                    out += `<rect x="${x + padX}" y="${y + padY}" width="${run}" height="1" fill="${pal[ch]}"/>`;
-                    x += run;
-                }
-            }
-            return out;
-        }
 
         // ====== 【V9.2 升級】六大修仙境界 × 男女雙造型「十二姿」國風真實人物紙娃娃引擎 ======
         // 境界 1 練氣期 | 2 築基期 | 3 金丹期 | 4 元嬰期 | 5 化神期 | 6 渡劫飛昇
@@ -5209,98 +5188,6 @@
             const uri = svgToDataUri(svg);
             PAPER_DOLL_CACHE[cacheKey] = uri;
             return uri;
-        }
-
-        function compilePixelSvg(spriteKey, framed = false, frameTheme = null) {
-            const spec = PIXEL_SPRITES[spriteKey];
-            if (!spec) return '';
-            const grid = spec.grid;
-            const pal = spec.palette;
-            const w = grid[0].length;
-            const h = grid.length;
-            const pad = framed ? 2 : 0;
-            const vw = w + pad * 2;
-            const vh = h + pad * 2;
-
-            let parts = [];
-            if (framed) {
-                const bg1 = frameTheme?.bg1 || '#2a1f16';
-                const bg2 = frameTheme?.bg2 || '#17100b';
-                const bdr = frameTheme?.border || '#d4a359';
-                const corner = frameTheme?.corner || '#fde047';
-                parts.push(`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>`);
-                parts.push(`<rect x="0" y="0" width="${vw}" height="${vh}" fill="${bdr}"/>`);
-                parts.push(`<rect x="1" y="1" width="${vw - 2}" height="${vh - 2}" fill="url(#bg)"/>`);
-                // 四角像素鉚釘裝飾
-                parts.push(`<rect x="0" y="0" width="1" height="1" fill="${corner}"/><rect x="${vw - 1}" y="0" width="1" height="1" fill="${corner}"/><rect x="0" y="${vh - 1}" width="1" height="1" fill="${corner}"/><rect x="${vw - 1}" y="${vh - 1}" width="1" height="1" fill="${corner}"/>`);
-            }
-
-            // 逐列合併相鄰同色像素，輸出最精簡清晰的 <rect>
-            parts.push(renderPixelGridToRects(grid, pal, pad, pad));
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" shape-rendering="crispEdges">${parts.join('')}</svg>`;
-            return svgToDataUri(svg);
-        }
-
-        // ====== 【V9.0 新增】多幀純 CSS/SVG 精靈微動畫編譯器（2～3 幀無鋸齒待機動畫，零外部 GIF） ======
-        function patchPixelGrid(baseGrid, mod = {}) {
-            const h = baseGrid.length;
-            const w = baseGrid[0].length;
-            const dy = mod.shiftY || 0;
-            const buf = Array.from({ length: h }, (_, y) => {
-                const srcY = y - dy;
-                return (srcY >= 0 && srcY < h) ? baseGrid[srcY].split('') : Array(w).fill('.');
-            });
-            if (Array.isArray(mod.patches)) {
-                mod.patches.forEach(([x, y, ch]) => {
-                    if (y >= 0 && y < h && x >= 0 && x < w) buf[y][x] = ch;
-                });
-            }
-            return buf.map(r => r.join(''));
-        }
-
-        function compileAnimatedPixelSvg(spriteKey, frameMods, durationSec = 1.4, framed = false, frameTheme = null) {
-            const spec = PIXEL_SPRITES[spriteKey];
-            if (!spec) return '';
-            const baseGrid = spec.grid;
-            const pal = spec.palette;
-            const w = baseGrid[0].length;
-            const h = baseGrid.length;
-            const pad = framed ? 2 : 0;
-            const vw = w + pad * 2;
-            const vh = h + pad * 2;
-
-            let bgParts = [];
-            if (framed) {
-                const bg1 = frameTheme?.bg1 || '#2a1f16';
-                const bg2 = frameTheme?.bg2 || '#17100b';
-                const bdr = frameTheme?.border || '#d4a359';
-                const corner = frameTheme?.corner || '#fde047';
-                bgParts.push(`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>`);
-                bgParts.push(`<rect x="0" y="0" width="${vw}" height="${vh}" fill="${bdr}"/>`);
-                bgParts.push(`<rect x="1" y="1" width="${vw - 2}" height="${vh - 2}" fill="url(#bg)"/>`);
-                bgParts.push(`<rect x="0" y="0" width="1" height="1" fill="${corner}"/><rect x="${vw - 1}" y="0" width="1" height="1" fill="${corner}"/><rect x="0" y="${vh - 1}" width="1" height="1" fill="${corner}"/><rect x="${vw - 1}" y="${vh - 1}" width="1" height="1" fill="${corner}"/>`);
-            }
-
-            const frames = [baseGrid, ...(frameMods || []).map(m => patchPixelGrid(baseGrid, m))];
-            const n = frames.length;
-            const stepPct = 100 / n;
-            let cssRules = [];
-            let groups = [];
-            frames.forEach((fGrid, i) => {
-                const start = (i * stepPct).toFixed(2);
-                const end = ((i + 1) * stepPct - 0.05).toFixed(2);
-                const next = ((i + 1) * stepPct).toFixed(2);
-                if (i === 0) {
-                    cssRules.push(`.af0{animation:ak0 ${durationSec}s step-end infinite}@keyframes ak0{0%,${end}%{opacity:1}${next}%,100%{opacity:0}}`);
-                } else if (i === n - 1) {
-                    cssRules.push(`.af${i}{animation:ak${i} ${durationSec}s step-end infinite}@keyframes ak${i}{0%,${(i * stepPct - 0.05).toFixed(2)}%{opacity:0}${start}%,100%{opacity:1}}`);
-                } else {
-                    cssRules.push(`.af${i}{animation:ak${i} ${durationSec}s step-end infinite}@keyframes ak${i}{0%,${(i * stepPct - 0.05).toFixed(2)}%{opacity:0}${start}%,${end}%{opacity:1}${next}%,100%{opacity:0}}`);
-                }
-                groups.push(`<g class="af${i}">${renderPixelGridToRects(fGrid, pal, pad, pad)}</g>`);
-            });
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" shape-rendering="crispEdges"><style>${cssRules.join('')}</style>${bgParts.join('')}${groups.join('')}</svg>`;
-            return svgToDataUri(svg);
         }
 
         // ====== 【V9.4 全面升級】賽璐璐手繪向量美術引擎（萬寶閣全物品・神獸・法寶・妖王・歷練怪物） ======
@@ -6606,25 +6493,14 @@
         }
 
         function preloadAssets() {
-            // 角色立繪與核心精靈已全數升級為內建分層像素 SVG，僅預載剩餘外部背景與怪物資源
-            const assets = [
-                ...BATTLE_BG,
-                ...MONSTERS.map(m => m.src),
-                ...Object.values(ITEMS).filter(w => w.src.startsWith('http')).map(w => w.src)
-            ];
+            // 所有角色立繪、萬寶閣物品、神獸、妖王與怪物皆為內嵌賽璐璐 SVG，直接秒開不阻塞離線環境
             const overlay = document.getElementById('loading-overlay');
-            if (assets.length === 0) { overlay.style.display = 'none'; return; }
-            let loadedCount = 0;
-            const done = () => { overlay.style.display = 'none'; };
-            assets.forEach(src => {
+            if (overlay) overlay.style.display = 'none';
+            // 僅於背景靜默預熱外部戰鬥場景圖
+            BATTLE_BG.filter(u => u.startsWith('http')).forEach(src => {
                 const img = new Image();
-                img.onload = img.onerror = () => {
-                    loadedCount++;
-                    if (loadedCount >= assets.length) setTimeout(done, 150);
-                };
                 img.src = src;
             });
-            setTimeout(done, 1200);
         }
 
         // ====== 【主題切換】宣紙古籍書院風 ↔ 暗黑水墨風 ======
@@ -6678,6 +6554,8 @@
         }
 
         function saveSectConfig() {
+            if (!isTeacherMode) { showNotify("僅師尊模式可修改宗門靈脈設定！"); return; }
+            pushUndoSnapshot('修改宗門靈脈共同目標');
             const stepVal = parseInt(document.getElementById('sect-step-input').value);
             const rewardVal = document.getElementById('sect-reward-input').value.trim();
             teachingConfig.sectStep = Math.max(500, isNaN(stepVal) ? 5000 : stepVal);
@@ -7398,7 +7276,7 @@
 
         function openShopForCurrent() {
             if (!currentInvStudentId || !getStudentById(currentInvStudentId)) { showNotify("請先開啟某位弟子的行囊"); return; }
-            document.getElementById('inventory-modal').style.display = 'none';
+            closeInventoryModal();
             openShopModal();
         }
 
@@ -7587,11 +7465,13 @@
         }
 
         function addCustomReward() {
+            if (!isTeacherMode) { showNotify("僅師尊可管理自訂商品！"); return; }
             const name = document.getElementById('custom-item-name').value.trim();
             const price = Math.max(0, parseInt(document.getElementById('custom-item-price').value) || 0);
             const limitPerWeek = Math.max(0, parseInt(document.getElementById('custom-item-limit').value) || 0);
             const desc = document.getElementById('custom-item-desc').value.trim() || '班級專屬特權卡';
             if (!name) { showNotify("請先輸入特權卡名稱！"); return; }
+            pushUndoSnapshot(`上架自訂特權卡【${name}】`);
             teachingConfig.customRewards.push({
                 id: `custom${Date.now()}${uidSeq++}`,
                 name, price, limitPerWeek, desc,
@@ -7608,7 +7488,9 @@
         }
 
         function deleteCustomReward(id) {
+            if (!isTeacherMode) { showNotify("僅師尊可管理自訂商品！"); return; }
             const target = (teachingConfig.customRewards || []).find(r => r.id === id);
+            pushUndoSnapshot(`下架自訂特權卡【${target?.name || id}】`);
             if (target) {
                 if (!Array.isArray(teachingConfig.archivedCustomRewards)) teachingConfig.archivedCustomRewards = [];
                 if (!teachingConfig.archivedCustomRewards.some(a => a.id === target.id)) {
@@ -8439,6 +8321,8 @@
         }
 
         function saveQuestionBank() {
+            if (!isTeacherMode) { showNotify("僅師尊模式可編輯歷練題庫！"); return; }
+            pushUndoSnapshot('更新歷練題庫與答題計時');
             const raw = document.getElementById('question-bank-input').value;
             teachingConfig.questionBank = raw.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
                 const parts = line.split('|');
@@ -9411,7 +9295,7 @@
                 br.dmgByGroup[grpName] = (Number(br.dmgByGroup[grpName]) || 0) + actualDmg;
 
                 // 出手命中立即給予個人參戰小修為
-                const hitExp = br.hitRewardExp || 15;
+                const hitExp = Number.isFinite(Number(br.hitRewardExp)) ? Math.max(0, Math.floor(Number(br.hitRewardExp))) : 15;
                 if (hitExp > 0) {
                     updateExpById(s.id, hitExp, `團戰重創【${boss.name}】(-${actualDmg})`, true, true);
                 }
@@ -10776,10 +10660,12 @@
         }
 
         function saveQuickBtnEditor() {
+            if (!isTeacherMode) { showNotify('僅師尊模式可儲存自訂快捷鈕！'); return; }
             if (!Array.isArray(quickBtnDraft) || quickBtnDraft.length < 2) {
                 showNotify('至少須設定 2 顆快捷鈕！');
                 return;
             }
+            pushUndoSnapshot('更新自訂加扣分快捷鈕');
             teachingConfig.quickButtons = quickBtnDraft.slice(0, 8).map((b, i) => ({
                 id: b.id || ('qb_' + (i + 1)),
                 label: String(b.label || '快捷鈕').trim().slice(0, 14) || '快捷鈕',
@@ -10981,6 +10867,7 @@
             micCtx: null,
             micAnalyser: null,
             micRaf: null,
+            micRequestSeq: 0,
             lastSampleTime: 0
         };
 
@@ -11106,7 +10993,16 @@
         function completeMeditationEarly() {
             if (medState.rewarded) return;
             if (!medState.running && (medState.remainSec === medState.totalSec || medState.remainSec <= 0)) return;
-            completeMeditationSession(true);
+            const elapsedSec = Math.max(0, medState.totalSec - medState.remainSec);
+            const em = Math.floor(elapsedSec / 60);
+            const es = elapsedSec % 60;
+            showCustomModal({
+                title: '✨ 確認提前出關領獎',
+                msg: `目前已靜心 ${em} 分 ${es} 秒（靈氣穩定度 ${Math.round(medState.stability)}%）。\n確定要提前結束閉關並依目前穩定度發放全班獎勵嗎？`,
+                showCancel: true,
+                confirmText: '✨ 確認出關領獎',
+                onConfirm: () => completeMeditationSession(true)
+            });
         }
 
         function completeMeditationSession(isEarly = false) {
@@ -11191,6 +11087,8 @@
         }
 
         async function startMedMicMonitor() {
+            stopMedMicMonitor();
+            const reqId = ++medState.micRequestSeq;
             const readout = document.getElementById('med-db-readout');
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 if (readout) readout.innerText = '此瀏覽器不支援麥克風';
@@ -11199,8 +11097,15 @@
                 showNotify('此瀏覽器或環境不支援麥克風監測，仍可使用純靜心倒數模式！');
                 return;
             }
+            if (readout) readout.innerText = '請求權限中...';
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const chk = document.getElementById('med-mic-toggle');
+                const modalOpen = document.getElementById('meditation-modal')?.style.display === 'flex';
+                if (reqId !== medState.micRequestSeq || !chk?.checked || !modalOpen) {
+                    stream.getTracks().forEach(t => t.stop());
+                    return;
+                }
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 const ctx = new AudioCtx();
                 const src = ctx.createMediaStreamSource(stream);
@@ -11216,6 +11121,7 @@
                 if (readout) readout.innerText = '監測中...';
                 pollMedMicLevel();
             } catch (err) {
+                if (reqId !== medState.micRequestSeq) return;
                 const chk = document.getElementById('med-mic-toggle');
                 if (chk) chk.checked = false;
                 if (readout) readout.innerText = '麥克風未授權';
@@ -11224,6 +11130,7 @@
         }
 
         function stopMedMicMonitor() {
+            medState.micRequestSeq++;
             medState.micActive = false;
             if (medState.micRaf) { cancelAnimationFrame(medState.micRaf); medState.micRaf = null; }
             if (medState.micStream) {
