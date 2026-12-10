@@ -3890,7 +3890,7 @@
                                     <button class="pixel-btn gold" id="boss-claim-btn"
                                         style="font-size:1.1rem; padding:10px 24px;"
                                         onclick="claimBossVictoryRewards()">🎉 發放全班討伐勝利獎勵！</button>
-                                    <button class="pixel-btn info" onclick="showBossSetupView()">⚔️ 挑戰下一隻妖王</button>
+                                    <button class="pixel-btn info" id="boss-next-btn" onclick="showBossSetupView()">⚔️ 挑戰下一隻妖王</button>
                                 </div>
                             </div>
                         </div>
@@ -6232,7 +6232,7 @@
         // ====== 【V8.2 新增】策略消耗品：修煉丹藥與符籙 ======
         const STRATEGY_ITEMS = {
             pill_exp2x: { id: 'pill_exp2x', name: '悟道丹', tier: '修煉丹藥', type: 'strategy', buffKey: 'exp2x', icon: PIXEL_ART.pill_exp2x, price: 220, desc: '於行囊服用後生效：下一次獲得修為自動 ×2 倍！' },
-            talisman_coin2x: { id: 'talisman_coin2x', name: '聚寶符', tier: '靈氣符籙', type: 'strategy', buffKey: 'coin2x', icon: PIXEL_ART.talisman_coin2x, price: 260, desc: '於行囊啟動後生效：下一次獲得妖丹自動 ×2 倍！' },
+            talisman_coin2x: { id: 'talisman_coin2x', name: '聚寶符', tier: '靈氣符籙', type: 'strategy', buffKey: 'coin2x', icon: PIXEL_ART.talisman_coin2x, price: 260, desc: '於行囊啟動後生效：下一次透過課堂賞賜、歷練、打坐或團戰獲得妖丹自動 ×2 倍！（不含熔煉退款與碎片折現）' },
             doll_shield: { id: 'doll_shield', name: '替身傀儡', tier: '護身法偶', type: 'strategy', buffKey: 'shield', icon: PIXEL_ART.doll_shield, price: 180, desc: '於行囊啟動後生效：隨機歷練或妖王團戰答錯自動擋災免傷！' },
             token_rescue: { id: 'token_rescue', name: '同門救援令', tier: '團隊秘令', type: 'strategy', inBattleOnly: true, icon: PIXEL_ART.token_rescue, price: 320, desc: '隨機歷練或妖王團戰答題時使用：可向同堂口隊友求救並延長 10 秒！' }
         };
@@ -6895,9 +6895,10 @@
                 Object.keys(SHARDS).forEach(sk => { merged.shards[sk] = Math.max(0, Math.floor(Number(rawSh[sk]) || 0)); });
                 const rawEnh = (merged.enhances && typeof merged.enhances === 'object' && !Array.isArray(merged.enhances)) ? merged.enhances : {};
                 merged.enhances = {};
+                const invSet = new Set(merged.inventory);
                 Object.keys(rawEnh).forEach(ek => {
                     const lv = Math.max(0, Math.min(5, Math.floor(Number(rawEnh[ek]) || 0)));
-                    if (lv > 0) merged.enhances[ek] = lv;
+                    if (lv > 0 && invSet.has(ek)) merged.enhances[ek] = lv;
                 });
                 return merged;
             });
@@ -8195,13 +8196,22 @@
             if (!s) return;
             showCustomModal({
                 title: "逐出宗門",
-                msg: `確定要逐出弟子【${s.name}】嗎？\n此動作無法復原。`,
+                msg: `確定要逐出弟子【${s.name}】嗎？\n（若誤刪可立即按 Ctrl+Z 或點擊「↩️ 復原」救回）`,
                 showCancel: true,
                 confirmText: "確定逐出",
                 onConfirm: () => {
                     pushUndoSnapshot(`逐出弟子 ${s.name}`);
                     students = students.filter(st => Number(st.id) !== id);
                     teachingConfig.pickedStudentIds = teachingConfig.pickedStudentIds.filter(pid => Number(pid) !== id);
+                    if (teachingConfig.bossRaid) {
+                        if (Array.isArray(teachingConfig.bossRaid.usedStudentIds)) {
+                            teachingConfig.bossRaid.usedStudentIds = teachingConfig.bossRaid.usedStudentIds.filter(pid => Number(pid) !== id);
+                        }
+                        if (teachingConfig.bossRaid.dmgByStudent && Object.prototype.hasOwnProperty.call(teachingConfig.bossRaid.dmgByStudent, id)) {
+                            delete teachingConfig.bossRaid.dmgByStudent[id];
+                        }
+                    }
+                    if (Number(bossCurrentChallengerId) === id) bossCurrentChallengerId = null;
                     if (teachingConfig.seating?.seats) {
                         Object.keys(teachingConfig.seating.seats).forEach(k => {
                             if (Number(teachingConfig.seating.seats[k]) === id) delete teachingConfig.seating.seats[k];
@@ -8848,7 +8858,7 @@
             showCustomModal({
                 title: "解散宗門", msg: "確定要燒毀名冊？所有弟子資料、自訂商店與題庫將清空重設。", showCancel: true, confirmText: "確定重置",
                 onConfirm: () => {
-                    if (students.length > 0) pushUndoSnapshot('解散重置宗門');
+                    pushUndoSnapshot('解散重置宗門');
                     localStorage.removeItem('wuxia_class_data');
                     localStorage.removeItem('wuxia_teaching_config');
                     students = [];
@@ -8982,30 +8992,53 @@
             const rewardCoins = Math.max(0, parseInt(document.getElementById('boss-reward-coins').value) || 0);
             const mvpBonusCoins = Math.max(0, parseInt(document.getElementById('boss-mvp-coins').value) || 0);
 
-            pushUndoSnapshot(`開啟妖王團戰【${BOSS_CATALOG[bossSelectedId].name}】`);
-            teachingConfig.bossRaid = {
-                active: true,
-                bossId: bossSelectedId,
-                maxHp,
-                currentHp: maxHp,
-                mode,
-                turnGroupIndex: 0,
-                rewardExp,
-                rewardCoins,
-                mvpBonusCoins,
-                hitRewardExp: 15,
-                usedStudentIds: [],
-                dmgByStudent: {},
-                dmgByGroup: {},
-                logs: [`🔥 宗門警報！${BOSS_CATALOG[bossSelectedId].title}【${BOSS_CATALOG[bossSelectedId].name}】(HP ${maxHp.toLocaleString()}) 來襲！`],
-                totalHits: 0,
-                rewardClaimed: false
+            const doStart = () => {
+                pushUndoSnapshot(`開啟妖王團戰【${BOSS_CATALOG[bossSelectedId].name}】`);
+                teachingConfig.bossRaid = {
+                    active: true,
+                    bossId: bossSelectedId,
+                    maxHp,
+                    currentHp: maxHp,
+                    mode,
+                    turnGroupIndex: 0,
+                    rewardExp,
+                    rewardCoins,
+                    mvpBonusCoins,
+                    hitRewardExp: 15,
+                    usedStudentIds: [],
+                    dmgByStudent: {},
+                    dmgByGroup: {},
+                    logs: [`🔥 宗門警報！${BOSS_CATALOG[bossSelectedId].title}【${BOSS_CATALOG[bossSelectedId].name}】(HP ${maxHp.toLocaleString()}) 來襲！`],
+                    totalHits: 0,
+                    rewardClaimed: false
+                };
+                bossCurrentChallengerId = null;
+                markDirtyAndSave(false);
+                playSfx(sfxLevelUp, 'levelup');
+                playBGM('battle');
+                showBossCombatView();
             };
-            bossCurrentChallengerId = null;
-            markDirtyAndSave(false);
-            playSfx(sfxLevelUp, 'levelup');
-            playBGM('battle');
-            showBossCombatView();
+
+            const prevBr = teachingConfig.bossRaid;
+            const hasUnfinished = prevBr && prevBr.active && (
+                (prevBr.currentHp > 0 && (prevBr.totalHits > 0 || prevBr.currentHp < prevBr.maxHp)) ||
+                (prevBr.currentHp <= 0 && !prevBr.rewardClaimed)
+            );
+            if (hasUnfinished) {
+                const prevBossName = (BOSS_CATALOG[prevBr.bossId]?.name) || '目前妖王';
+                const warnMsg = prevBr.currentHp <= 0
+                    ? `【${prevBossName}】已擊倒但「尚未發放全班討伐獎勵」！\n確定要放棄領獎並直接開啟新團戰嗎？`
+                    : `目前【${prevBossName}】團戰正在進行中（剩餘 HP ${prevBr.currentHp.toLocaleString()}，累計 ${prevBr.totalHits} 擊）。\n確定要覆蓋目前進度與傷害榜，重開一場新團戰嗎？`;
+                showCustomModal({
+                    title: '⚠️ 確認覆蓋目前妖王團戰',
+                    msg: warnMsg,
+                    showCancel: true,
+                    confirmText: '🔥 確認覆蓋開戰',
+                    onConfirm: doStart
+                });
+                return;
+            }
+            doStart();
         }
 
         function showBossCombatView() {
@@ -9112,6 +9145,11 @@
                 const claimBtn = document.getElementById('boss-claim-btn');
                 claimBtn.disabled = !!br.rewardClaimed;
                 claimBtn.innerText = br.rewardClaimed ? '✅ 全班獎勵已發放' : '🎉 發放全班討伐勝利獎勵！';
+                const nextBtn = document.getElementById('boss-next-btn');
+                if (nextBtn) {
+                    nextBtn.disabled = !br.rewardClaimed;
+                    nextBtn.title = br.rewardClaimed ? '準備下一場妖王團戰' : '請先點擊左側發放全班討伐獎勵，再挑戰下一隻妖王';
+                }
             } else if (chalStudent) {
                 const brBtn = document.getElementById('boss-rescue-btn');
                 const brCnt = countRescueTokens(chalStudent);
@@ -10027,6 +10065,13 @@
                 showNotify(`${s.name} 行囊中沒有【同門救援令】！`);
                 return;
             }
+            const qBoxId = context === 'boss' ? 'boss-question-box' : 'battle-question-box';
+            const qBoxOpen = document.getElementById(qBoxId)?.style.display !== 'none';
+            const hasActiveTimer = (context === 'boss' ? bossTimerLeft : battleTimerLeft) > 0 || (Number(teachingConfig.battleTimerSec) || 0) > 0;
+            if (!qBoxOpen || !hasActiveTimer) {
+                showNotify('目前未開啟題庫或倒數計時（無法延長 +10 秒），已為弟子保留【同門救援令】！');
+                return;
+            }
 
             pushUndoSnapshot(`${s.name} 使用【同門救援令】`);
             s.inventory.splice(tokenIdx, 1);
@@ -10675,8 +10720,8 @@
                 row.className = 'quickbtn-row';
                 row.innerHTML = `
                     <input type="text" value="${escapeHtml(b.label)}" maxlength="14" placeholder="按鈕名稱" onchange="quickBtnDraft[${idx}].label=this.value.trim()||'快捷鈕'">
-                    <input type="number" value="${b.exp || 0}" min="-9999" max="9999" onchange="quickBtnDraft[${idx}].exp=Math.trunc(Number(this.value)||0)">
-                    <input type="number" value="${b.coins || 0}" min="-9999" max="9999" onchange="quickBtnDraft[${idx}].coins=Math.trunc(Number(this.value)||0)">
+                    <input type="number" value="${b.exp || 0}" min="-9999" max="9999" onchange="const v=Math.max(-9999,Math.min(9999,Math.trunc(Number(this.value)||0)));this.value=v;quickBtnDraft[${idx}].exp=v;">
+                    <input type="number" value="${b.coins || 0}" min="-9999" max="9999" onchange="const v=Math.max(-9999,Math.min(9999,Math.trunc(Number(this.value)||0)));this.value=v;quickBtnDraft[${idx}].coins=v;">
                     <select onchange="quickBtnDraft[${idx}].style=this.value">
                         <option value="success" ${b.style==='success'?'selected':''}>翠綠加分</option>
                         <option value="gold" ${b.style==='gold'?'selected':''}>鎏金妖丹</option>
@@ -10738,8 +10783,8 @@
             teachingConfig.quickButtons = quickBtnDraft.slice(0, 8).map((b, i) => ({
                 id: b.id || ('qb_' + (i + 1)),
                 label: String(b.label || '快捷鈕').trim().slice(0, 14) || '快捷鈕',
-                exp: Math.trunc(Number(b.exp) || 0),
-                coins: Math.trunc(Number(b.coins) || 0),
+                exp: Math.max(-9999, Math.min(9999, Math.trunc(Number(b.exp) || 0))),
+                coins: Math.max(-9999, Math.min(9999, Math.trunc(Number(b.coins) || 0))),
                 style: b.style || 'success'
             }));
             markDirtyAndSave(false);
@@ -11123,11 +11168,16 @@
                 renderSectVein();
                 renderGrid();
             }
-            playSfx(sfxLevelUp, 'levelup');
-            fxFireworksCelebration();
             const st = document.getElementById('med-status-text');
-            if (st) st.innerText = `🎉 閉關出關圓滿！全班在席 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}！`;
-            showNotify(`🧘 閉關圓滿！全班 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}${leveledUpCount > 0 ? `（${leveledUpCount} 人升級！）` : ''}！`);
+            if (present.length === 0) {
+                if (st) st.innerText = '⏱️ 閉關計時結束（目前無在席弟子，未發放獎勵）。';
+                showNotify('⏱️ 閉關計時結束：目前無在席弟子，未發放修為與妖丹。');
+            } else {
+                playSfx(sfxLevelUp, 'levelup');
+                fxFireworksCelebration();
+                if (st) st.innerText = `🎉 閉關出關圓滿！全班在席 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}！`;
+                showNotify(`🧘 閉關圓滿！全班 ${present.length} 位弟子獲得 修為 +${finalExp}、妖丹 +${finalCoins}${leveledUpCount > 0 ? `（${leveledUpCount} 人升級！）` : ''}！`);
+            }
             updateMedTimerUI();
         }
 
